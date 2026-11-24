@@ -279,6 +279,30 @@ run Gemma2B prefill (over cached-or-fresh visual + fresh state) + action expert
 
   ⇒ **真实校准未挽回 task1**。1/5 与 dummy 的 2/5 在 n=5 下无统计区分度（**不可解读为「真实校准更差」**），但都远低于 BF16 的 5/5。结合旧 100ep INT8 run（task1 5/10）与 dummy smoke（2/5）三次独立观测，**稳健结论=INT8 对 task1 有实质精度损失（约 20–50% 区间），且非校准失配所致**；task0 在所有 INT8 配置下始终满血。
 - **对「无损」口径的限定**：FlashRT 的 cache_frames=1「无损」指 **INT8 单步输出 ≈ JAX BF16 参考**（cosine 1.000 是相对我们的 naive JAX 输出），属**单步数值近似**；闭环控制中每步小误差累积，特定 task（task1）成功率显著下降。⇒「数值无损」≠「任务无损」，须分开表述。
+- **INT8 精度归因（2026-11-24，源码核实 + 对拍实验）**：曾怀疑「校准数据太少/选得不对」是掉精度主因，**已排除**：
+  1. **源码**：`calibrate()` 对 INT8 decoder 路径**强制只取第一帧**（`_calibrate_single_frame(obs_list[0])`，注释 "INT8 decoder path uses runtime-dynamic activation scales"）——我们传 24 帧实际只用了 1 帧；日志 `Calibration + graph capture complete`（单帧路径文案）佐证。视觉 SigLIP 静态 INT8 **永久禁用**（`_use_int8_vision_static=False`，源码实测静态版 cosine 0.991→**0.282**）；encoder 静态 INT8 为 opt-in 默认关（源码自称单样本冻结 scale 会把 cosine 掉到 0.93–0.98）。默认配置下**激活量化全是运行时动态 per-row/per-token，权重预量化 per-channel**。
+  2. **对拍实验**（task1 真实 60 帧、固定噪声、raw action 32 维）：INT8 换校准帧（第 0 帧 vs 第 55 帧）后输出差异 max|Δ|=2.17，**与「同校准帧换进程重跑」的差异（max|Δ|=2.07）同量级**（同帧两次可逐位相同、第三次又不同 ⇒ **INT8 有跨进程不确定性**，疑 autotune 选核）。⇒ 校准帧选取无可区分影响。
+  3. **INT8 vs BF16 动作余弦稳定在 mean 0.930（min 0.59，p10 0.89）**，重复出现 ⇒ **精度损失是固有的权重 INT8 + 动态激活量化误差**，靠加校准数据无法挽回。
+  4. **模块级消融**（task1 60 帧、固定噪声、同一进程口径）：
+
+     | 配置 | 延迟 p50 | vs BF16 动作余弦 mean / min |
+     |---|---|---|
+     | BF16 | 180.5 ms | 1.0 |
+     | **仅 encoder INT8**（decoder BF16） | **147.3 ms** | **0.951 / 0.584** |
+     | 全 INT8 | 130.1 ms | 0.930 / 0.592 |
+
+     ⇒ encoder INT8 拿走 **2/3 加速**（180→147，占总加速 66%），精度损失 encoder/decoder 各约一半；无「近乎无损」中配。**注意校准路径差异**：`仅 encoder INT8` 时 `use_int8_decoder=False` ⇒ `calibrate()` 走 **multi-frame 路径（N 帧 + percentile 99.9）**，真实使用全部校准帧；只有全 INT8 才退化为单帧。
+  5. **校准数据量/选的终极对照**（encoder-only INT8，task1 60 帧）：
+
+     | 校准集 | vs BF16 cos mean / min | 与 190 帧输出对比 |
+     |---|---|---|
+     | 单帧（1） | 0.9513 / 0.5836 | max\|Δ\|=0.0078，cos 1.00000 |
+     | 多帧 24 帧 | 0.9513 / 0.5836 | max\|Δ\|=0.008 |
+     | 多帧 190 帧（task0+task1 全量真实观测） | 0.9513 / 0.5836 | — |
+
+     **24 帧 vs 190 帧逐位相同（cos 1.00000，max\|Δ\|=0）**。源码解释：multi-frame 路径只把 amax 汇总写进 `fp8_act_scales`（**FP8 专用**），INT8 的激活量化走运行时动态 kernel，**不读校准 scale**。
+     ⇒ **「校准数据太少/选得不对」已被彻底排除：在本仓库的 INT8 路径上，校准数据对精度的影响为零。** 精度损失 = 权重 INT8 + 动态激活量化误差（固有）。
+  - 证据：`scripts/orin/int8_calib_ab.py`、`results/g5_flashrt/acts_*.npy`（bf16_t / int8_c0 / int8_c0b / int8_c0c / int8_c55 / int8_enc / int8_full_t / enc_c24 / enc_c190）。
 - **DVFS 掉频复验（2026-11-24，两轮独立复测一致）**：闭环 server L1（INT8 ~205 / BF16 ~274）显著高于 bench（128.6 / 178.8）。用同一 pipe、固定输入、在两次推理间插入 sleep 模拟闭环间隙（replan=5 ⇒ 250ms、replan=10 ⇒ 500ms），每档 15 次取 p50：
 
   | 配置 | 无间隙（bench 口径） | 150ms 间隙 | 250ms 间隙（r=5） | 500ms 间隙（r=10） |
