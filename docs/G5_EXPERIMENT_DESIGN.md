@@ -211,7 +211,18 @@ run Gemma2B prefill (over cached-or-fresh visual + fresh state) + action expert
 
 **⑤ 正面发现（H_B2「外科式陈旧」部分成立）**：**wrist 视角（腕部近景，≈本体感觉代理）的变化是「必须刷新」的高精度信号**——wrist MAD<1 的帧复用严格无损（cos=1.000，p10×3 全 1.000）；而整帧 MAD 被静态背景稀释，只能当低精度排序信号。合理策略是**wrist 精度门（保无损）+ 陈旧上限（保安全）**，而非单一像素阈值。
 
-**🔴 叙事重定位（由数据驱动）**：sync replan=5 下每次查询的 obs 都是新的，**`cache_frames=2` 的交替 decode-only 实际让每两个查询中有一个用「5 帧陈旧」prefix（s=5, cos≈0.76）** ⇒ 盲目开缓存很可能显著伤精度——这正是门控的真实价值场景（默认全量、仅在 wrist 静止时复用）。**下一步**：闭环 A/B（replan=5，cache_frames=2 vs 1）量化成功率损失，再验证 wrist-gate 是否能「零损失地」拿到复用。
+**🔴 叙事重定位（由数据驱动）**：sync replan=5 下每次查询的 obs 都是新的，**`cache_frames=2` 的交替 decode-only 实际让每两个查询中有一个用「5 帧陈旧」prefix（s=5, cos≈0.76）** ⇒ 盲目开缓存很可能显著伤精度——这正是门控的真实价值场景（默认全量、仅在 wrist 静止时复用）。
+
+**闭环 A/B（BF16、replan=5、seed 7，cache_frames=2 vs 1）**：
+
+| 配置 | task0 | task1 | 合计 | server L1 | 备注 |
+|---|---|---|---|---|---|
+| cache_frames=1 | 5/5 | 5/5 | **10/10**（CI[69,100]） | ~274 ms | 基线 |
+| cache_frames=2 | 4/5 | 3/5 | **7/10**（CI[35,93]） | ~201 ms | 3 个失败全是跑满 230 步超时 |
+
+⇒ 方向与离线预测一致（陈旧 prefix 让策略抓错、卡死到超时），延迟降 27%；但 **n=10 下 Fisher p≈0.21，无统计显著性**，如实标注「方向一致、功效不足」。扩样本（每 task 10 集）进行中，若确认则结论是：**盲目缓存以成功率换延迟，wrist 门控是拿回这部分精度的候选**。
+
+**下一步**：闭环 A/B（replan=5，cache_frames=2 vs 1）量化成功率损失，再验证 wrist-gate 是否能「零损失地」拿到复用。
 
 ---
 
