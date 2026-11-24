@@ -309,7 +309,7 @@ run Gemma2B prefill (over cached-or-fresh visual + fresh state) + action expert
   |---|---|---|---|---|
   | BF16（基线） | 10/10 | 10/10 | 20/20 | 274 ms |
   | **仅 encoder INT8** | **10/10** | **3/10** | **13/20** | 224 ms |
-  | 全 INT8（此前 5 集口径） | 5/5 | 2/5、1/5（两次） | — | ~205 ms |
+  | 全 INT8（n=10 补充） | 10/10 | 5/10 | 15/20 | 207 ms |
 
   ⇒ **encoder INT8 就足以打崩 task1**（3/10，Fisher vs BF16 p=1e-4），与全 INT8（2/5、1/5）同量级；**task0 在所有 INT8 配置下满血（25/25）**。合并所有 INT8 配置的 task1：6/20 vs BF16 20/20，**Fisher p=3.3e-6**。
   - **离线动作余弦是弱代理**：enc-only cos 0.951 仍 3/10、全 INT8 cos 0.930 也 2/5——在本任务上，0.93 与 0.95 的差异不转化为成功率差异；task1 对动作扰动近「刀锋敏感」。
@@ -327,6 +327,25 @@ run Gemma2B prefill (over cached-or-fresh visual + fresh state) + action expert
 - **待补**：① 全量 100ep BF16 + INT8 各跑拿稳健 CI（把「20–50%」收窄成可信区间）；② 精度对拍 cosine 量化 INT8 单步误差幅度；③ 闭环 server 路径 ~36/77ms 缺口剖面（逐段计时）。
 
 **原始日志**：`results/g5_flashrt/`（bench_lossless_int8 / bench_bf16_reference / closedloop_int8_nostate_smoke / closedloop_bf16_smoke / closedloop_int8_statebug_partial / closedloop_int8_realcalib_smoke / dvfs_gap_int8_bf16）。
+
+### 4.6 四组同口径对比（G5 前沿表，2026-11-24）
+
+**口径统一**：BF16 基座（INT8 臂除外）、replan=5、seed 7、task0/task1 各 10 集（同一组 10 个初始化状态）、LIBERO spatial、lib 默认 230 步上限。
+
+| 臂 | task0 | task1 | 合计 | server L1 | 失败形态 |
+|---|---|---|---|---|---|
+| **BF16（基线）** | 10/10 | 10/10 | **20/20 = 100%** | 274 ms | — |
+| **cache_frames=2（BF16）** | 8/10 | 7/10 | **15/20 = 75%** | **202 ms** | 5 个全部 230 步超时 |
+| **全 INT8 W8A8** | 10/10 | 5/10 | **15/20 = 75%** | 207 ms | 5 个全部 230 步超时 |
+| **仅 encoder INT8** | 10/10 | 3/10 | **13/20 = 65%** | 224 ms | 7 个全部 230 步超时 |
+
+**统计（Fisher 双侧精确检验）**：合计 vs BF16 20/20 —— cache=2 **p=0.047**、全 INT8 **p=0.047**、仅 encoder INT8 **p=0.008**；仅 encoder vs 全 INT8 p=0.73（无差别）。仅看 task1：cache=2 p=0.21（不显著）、全 INT8 p=0.033、仅 encoder p=0.003。
+
+**读法与结论**：
+1. **task0 对所有变化免疫（四臂全 10/10）**；掉点全部集中在 task1 ⇒ 效果是 **task 相关**，不是全局能力崩塌。
+2. **延迟与成功率的真实前沿只有两层**：274 ms/100%（BF16）与 202–207 ms/75%（cache=2 ≈ 全 INT8）。**「仅 encoder INT8」被全 INT8 支配**（更慢 224 vs 207、更差 65% vs 75%），无使用价值。
+3. **不存在「无损加速」配置**：两类杠杆（视觉缓存 / INT8 量化）都是「约 −25% 延迟 ⇄ task1 −25~35 pp」，且失败形态一致（策略抓错→230 步超时）。
+4. 口径提醒：L1 含 DVFS 间隙效应（§4 DVFS 复验），bench 连续运行值为 178.8/130.1（BF16/全 INT8）；INT8 有跨进程不确定性（§4 归因），单臂 n=10 只够给出 ±20 pp 量级的分辨力。
 
 ## 5. 参考文献精读与论文可行性评估（2026-11-24）
 
