@@ -213,14 +213,14 @@ run Gemma2B prefill (over cached-or-fresh visual + fresh state) + action expert
 
 **🔴 叙事重定位（由数据驱动）**：sync replan=5 下每次查询的 obs 都是新的，**`cache_frames=2` 的交替 decode-only 实际让每两个查询中有一个用「5 帧陈旧」prefix（s=5, cos≈0.76）** ⇒ 盲目开缓存很可能显著伤精度——这正是门控的真实价值场景（默认全量、仅在 wrist 静止时复用）。
 
-**闭环 A/B（BF16、replan=5、seed 7，cache_frames=2 vs 1）**：
+**闭环 A/B（BF16、replan=5、seed 7、每 task 10 集，cache_frames=2 vs 1）**：
 
 | 配置 | task0 | task1 | 合计 | server L1 | 备注 |
 |---|---|---|---|---|---|
-| cache_frames=1 | 5/5 | 5/5 | **10/10**（CI[69,100]） | ~274 ms | 基线 |
-| cache_frames=2 | 4/5 | 3/5 | **7/10**（CI[35,93]） | ~201 ms | 3 个失败全是跑满 230 步超时 |
+| cache_frames=1 | 10/10 | 10/10 | **20/20**（CP95 [83.2, 100]） | ~274 ms | 基线 |
+| cache_frames=2 | 8/10 | 7/10 | **15/20 = 75%**（CP95 [50.9, 91.3]） | ~202 ms | 5 个失败**全部**跑满 230 步超时 |
 
-⇒ 方向与离线预测一致（陈旧 prefix 让策略抓错、卡死到超时），延迟降 27%；但 **n=10 下 Fisher p≈0.21，无统计显著性**，如实标注「方向一致、功效不足」。扩样本（每 task 10 集）进行中，若确认则结论是：**盲目缓存以成功率换延迟，wrist 门控是拿回这部分精度的候选**。
+⇒ 延迟降 26%（274→202ms），成功率 100%→75%（−25 pp），方向与离线预测一致（陈旧 prefix 让策略抓错、卡死到超时）。**统计诚实**：两组 CP95 CI 重叠、Fisher 双侧 p=0.140，n=20 vs 20 **未达显著**——可写「两个 task 都降（8/10、7/10）、失败模式一致（全超时）、机理与离线曲线吻合」，不能写「已证显著掉点」；要钉死需扩到每臂 50+ 集或改用逐 chunk 动作误差的配对指标。证据：`results/g5_flashrt/closedloop_bf16_cache{1,2}_n10.jsonl`、`server_bf16_cache{1,2}_n10.log`。
 
 **下一步**：闭环 A/B（replan=5，cache_frames=2 vs 1）量化成功率损失，再验证 wrist-gate 是否能「零损失地」拿到复用。
 
