@@ -136,3 +136,47 @@
 - **字符串补丁必须配唯一性断言。** 给第三方源码打 `sed` 补丁时，每处 needle 都要 `assert count == 1`，让上游漂移在几十秒内暴露，而不是「看似打上了」后产出一个错的东西。
 - **把补丁存在性做成构建期断言。** 构建脚本头部打印补丁计数（见坑 11），比事后翻日志可靠。
 - **静默降级路径要堵死。** 下载失败转源码编译（坑 4）、CPU 回退冒充 GPU 成功（坑 10）都属于「看起来成功了，其实退化成了另一件事」。改成构建期硬失败。
+
+## E. G5：FlashRT 复现、INT8 归因与闭环实验（2026-11-23 ~ 11-24）
+
+### 坑 13 · host cmake 3.22 太旧 + torch wheel 限速 ⇒ 换容器
+现象：Orin host 上 cmake 3.22（FlashRT 需 ≥3.24），pip 装 Jetson torch wheel 速率 ~4 KB/s。
+根因：host 环境老 + 境外源限速。
+解决：**改用 openpi 容器**（自带 torch 2.11.0 CUDA/Orin、cmake 3.31.10、nvcc 12.6、sentencepiece），不在 host 装依赖。
+教训：构建卡在慢速境外源时先换国内镜像或换现成容器，别挂哨兵干等。
+
+### 坑 14 · cmake 找不到 pybind11 / 用错解释器
+现象：`pybind11_DIR` not found；构建出的 `.so` 绑定到 `/usr/bin/python3`。
+根因：容器默认解释器不是 venv；pybind11 未装。
+解决：容器内 `pip install pybind11`，cmake 显式传 `-DPython3_EXECUTABLE=/opt/venv/bin/python3 -Dpybind11_DIR=<...>/pybind11/share/cmake/pybind11`。
+教训：交叉构建**必须显式钉解释器**，否则产物静默绑到系统 python。
+
+### 坑 15 · FA2 hdim256 在 Arm 上编译极慢
+现象：`FA2_HDIMS="96;128;256"` 全量编译 ≈40 min（非因果 + 因果两套）。
+根因：ARM 上模板实例化量大。
+解决：接受一次性成本（编译产物可复用）；后续只增量重编业务代码。
+教训：把「昂贵 setup」与「实验迭代」解耦，改实验不重编 kernel。
+
+### 坑 16 · checkpoint 转换 OOM（32 GB 机）
+现象：JAX→PyTorch 转换在 float32 restore 峰值 ~30 GB 被杀（ExitCode 137）；bf16 restore 仍 OOM。
+根因：官方转换脚本会先构造完整 PI0Pytorch 模型再保存，32 GB 机装不下。
+解决：**低内存转换**——bf16 restore + `torch.from_numpy` bf16→float32 shim + 跳过模型构建（slicing 已产出 HF 名 state dict，直接 `save_file`）+ `.contiguous()`，峰值 ~22 GB；另补 tied `lm_head.weight = embed_tokens.weight.clone()`。
+教训：转换脚本默认假设数据中心内存；小内存机上要绕开「构造完整模型」这一步。
+
+### 坑 17 · 「state 污染 prompt」红鲱鱼
+现象：闭环 task1 掉精度，怀疑把 client 的 state 塞进了 prompt。
+根因（源码核实）：`pi05_libero` 配置 `discrete_state_input=False`，**模型根本不用 state**；server 传 state 只是加了没见过的 "State:" token。
+解决：`set_prompt` 不传 state；**但修复后 task1 仍掉** ⇒ 真因是 INT8 量化敏感性（见坑 18）。
+教训：先读 config 再怀疑输入；修掉一个「看起来对」的 bug 不等于找到根因。
+
+### 坑 18 · INT8 掉精度被误判为校准问题
+现象：INT8 闭环 task1 2/5（dummy 校准）、1/5（24 帧真实校准）——曾判断「校准集太小/选错了」。
+根因（源码 + 对拍）：INT8 激活量化走**运行时动态 scale**；`calibrate()` 对全 INT8 路径**只取第一帧**；多帧校准只写 FP8 scales。24 帧 vs 190 帧校准输出**逐位相同**。另发现**跨进程不确定性**（同配置两次逐位相同、第三次 max|Δ|≈2，疑 autotune 选核）。
+解决：接受精度损失为固有量化误差；结论改为「INT8 只适合误差不敏感 task」；对拍必须固定噪声 + 重复两次。
+教训：**先分清框架到底拿校准数据做了什么**，再决定花时间补数据；单次小样本对拍会被跨进程噪声骗。
+
+### 坑 19 · tqdm 的 `\r` 让日志看起来「卡死」
+现象：后台闭环评测日志停在 `5/10 [03:10<03:11]` 十分钟不变，误判 GPU 挂死。
+根因：tqdm 用回车刷新进度，`tail` 看到的是同一行的旧内容；真实进度只在每集结束写一行。
+解决：**用产物计数判断进度**（数 jsonl 行数），不要看 tqdm 尾巴。
+教训：进度与活性判断要以「新增产物」为准。
