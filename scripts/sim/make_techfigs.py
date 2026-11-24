@@ -57,6 +57,7 @@ arms = [
     ("cache=2 (BF16)", 202, 15 / 20, "s", "#c47f2a"),
     ("全 INT8", 207, 15 / 20, "^", "#9b3f3f"),
     ("仅 encoder INT8", 224, 13 / 20, "v", "#9b3f3f"),
+    ("BF16 + vision pool=2", 138.7, 16 / 20, "P", "#7b5aa6"),
 ]
 fig, ax = plt.subplots(figsize=(3.6, 3.1))
 for name, ms, acc, mk, c in arms:
@@ -76,7 +77,7 @@ for name, ms, acc, mk, c in arms:
 ax.axhline(100, color="#888", lw=0.6, ls=":")
 ax.set_xlabel("server L1 延迟 (ms)")
 ax.set_ylabel("成功率 (%)")
-ax.set_xlim(180, 305)
+ax.set_xlim(125, 305)
 ax.set_ylim(50, 108)
 ax.set_title("libero_spatial · seed 7 · n=10/task", fontsize=9)
 ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.30), ncol=2, fontsize=7)
