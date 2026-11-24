@@ -1,0 +1,43 @@
+INFO:flash_rt.core.utils.norm_stats:Loaded norm stats from /openpi_cache/openpi-assets/checkpoints/pi05_libero_pytorch/assets/physical-intelligence/libero/norm_stats.json (openpi schema)
+INFO:flash_rt.frontends.torch.pi05_rtx:Loading Pi0.5 safetensors: /openpi_cache/openpi-assets/checkpoints/pi05_libero_pytorch/model.safetensors
+INFO:flash_rt.frontends.torch.pi05_rtx:Converted 45 weight groups
+INFO:flash_rt.frontends.torch.pi05_rtx:Pi05TorchFrontendRtx initialised (num_views=2, chunk=10, fp8_layout=kn)
+INFO:root:Calibrating INT8 on 24 REAL obs from /FlashRT/real_obs_task1.npz
+INFO:flash_rt.frontends.torch.pi05_rtx:Building Pi05Pipeline for prompt_len=7...
+WARNING:flash_rt.frontends.torch.pi05_rtx:GPU does not advertise FP8 support: disabling FP8 paths for the Pi0.5 RTX pipeline.
+INFO:flash_rt.frontends.torch.pi05_rtx:Set prompt: 'pick up the black bowl' (7 tokens, state=False, mode=fixed)
+INFO:flash_rt.frontends.torch.pi05_rtx:Preparing Pi0.5 runtime across 24 real samples (percentile=99.90)...
+INFO:flash_rt.models.pi05.pipeline_rtx:Autotuning GEMM algorithms...
+  autotune: tested 8 algos, best=3 (66.2048 us)
+  autotune: tested 8 algos, best=3 (137.936 us)
+  autotune: tested 8 algos, best=2 (56.6944 us)
+  autotune: tested 8 algos, best=3 (174.797 us)
+  autotune: tested 8 algos, best=2 (184.41 us)
+  autotune: tested 8 algos, best=7 (79.1904 us)
+  autotune: tested 8 algos, best=4 (226.646 us)
+  autotune: tested 8 algos, best=3 (179.61 us)
+  autotune: tested 8 algos, best=0 (1345 us)
+  autotune: tested 8 algos, best=0 (1355.94 us)
+  autotune: tested 8 algos, best=6 (1219.02 us)
+  autotune: tested 6 algos, best=3 (6.1056 us)
+  autotune: tested 5 algos, best=0 (33.0016 us)
+  autotune: tested 7 algos, best=4 (25.3536 us)
+  autotune: tested 7 algos, best=3 (55.92 us)
+  autotune: tested 7 algos, best=2 (56.1856 us)
+  autotune: tested 7 algos, best=5 (58.0544 us)
+  autotune: tested 1 algos, best=0 (10.4352 us)
+INFO:flash_rt.models.pi05.pipeline_rtx:Autotune complete
+INFO:flash_rt.models.pi05.pipeline_rtx:CUDA Graph captured for Pi05Pipeline
+INFO:flash_rt.models.pi05.pipeline_rtx:CUDA Graph captured for Pi05Pipeline (decoder-only)
+INFO:flash_rt.frontends.torch.pi05_rtx:Pi0.5 multi-frame calibration + graph capture complete (N=24, percentile=99.90)
+INFO:root:FlashRT server ready on port 8000
+INFO:websockets.server:server listening on 0.0.0.0:8000
+INFO:websockets.server:connection open
+INFO:openpi.serving.websocket_policy_server:Connection from ('30.245.40.164', 49240) opened
+INFO:flash_rt.frontends.torch.pi05_rtx:Building Pi05Pipeline for prompt_len=20...
+WARNING:flash_rt.frontends.torch.pi05_rtx:GPU does not advertise FP8 support: disabling FP8 paths for the Pi0.5 RTX pipeline.
+INFO:flash_rt.frontends.torch.pi05_rtx:Set prompt: 'pick up the black bowl between the plate and the ramekin and place it on the plate' (20 tokens, state=False, mode=fixed)
+INFO:flash_rt.frontends.torch.pi05_rtx:Building Pi05Pipeline for prompt_len=18...
+WARNING:flash_rt.frontends.torch.pi05_rtx:GPU does not advertise FP8 support: disabling FP8 paths for the Pi0.5 RTX pipeline.
+INFO:flash_rt.frontends.torch.pi05_rtx:Set prompt: 'pick up the black bowl next to the ramekin and place it on the plate' (18 tokens, state=False, mode=fixed)
+INFO:openpi.serving.websocket_policy_server:Connection from ('30.245.40.164', 49240) closed
