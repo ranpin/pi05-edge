@@ -303,6 +303,19 @@ run Gemma2B prefill (over cached-or-fresh visual + fresh state) + action expert
      **24 帧 vs 190 帧逐位相同（cos 1.00000，max\|Δ\|=0）**。源码解释：multi-frame 路径只把 amax 汇总写进 `fp8_act_scales`（**FP8 专用**），INT8 的激活量化走运行时动态 kernel，**不读校准 scale**。
      ⇒ **「校准数据太少/选得不对」已被彻底排除：在本仓库的 INT8 路径上，校准数据对精度的影响为零。** 精度损失 = 权重 INT8 + 动态激活量化误差（固有）。
   - 证据：`scripts/orin/int8_calib_ab.py`、`results/g5_flashrt/acts_*.npy`（bf16_t / int8_c0 / int8_c0b / int8_c0c / int8_c55 / int8_enc / int8_full_t / enc_c24 / enc_c190）。
+- **encoder-only INT8 闭环（2026-11-24，replan=5、seed 7、每 task 10 集）**：既然全 INT8 只取单帧校准、而 encoder-only 走多帧校准且离线 cos 更高（0.951 vs 0.930），它是「可能两全」的候选。
+
+  | 配置 | task0 | task1 | 合计 | server L1 |
+  |---|---|---|---|---|
+  | BF16（基线） | 10/10 | 10/10 | 20/20 | 274 ms |
+  | **仅 encoder INT8** | **10/10** | **3/10** | **13/20** | 224 ms |
+  | 全 INT8（此前 5 集口径） | 5/5 | 2/5、1/5（两次） | — | ~205 ms |
+
+  ⇒ **encoder INT8 就足以打崩 task1**（3/10，Fisher vs BF16 p=1e-4），与全 INT8（2/5、1/5）同量级；**task0 在所有 INT8 配置下满血（25/25）**。合并所有 INT8 配置的 task1：6/20 vs BF16 20/20，**Fisher p=3.3e-6**。
+  - **离线动作余弦是弱代理**：enc-only cos 0.951 仍 3/10、全 INT8 cos 0.930 也 2/5——在本任务上，0.93 与 0.95 的差异不转化为成功率差异；task1 对动作扰动近「刀锋敏感」。
+  - **结论（可写进简历/论文）**：**不存在「省时且不掉点」的 INT8 配置**——INT8 进 encoder 即掉 task1，进 decoder 再省 17ms 但不再额外掉多少；**BF16 是唯一保精度的路径**。INT8 的适用边界 = 对误差不敏感的 task（task0 类）。
+  - 运行间波动提醒：INT8 task1 三次测量为 2/5、1/5、3/10（跨不同校准/模块配置，也含跨进程不确定性），单次小样本不可下结论。
+  - 证据：`results/g5_flashrt/closedloop_encint8_n10.jsonl`、`server_enc_int8_n10.log`。
 - **DVFS 掉频复验（2026-11-24，两轮独立复测一致）**：闭环 server L1（INT8 ~205 / BF16 ~274）显著高于 bench（128.6 / 178.8）。用同一 pipe、固定输入、在两次推理间插入 sleep 模拟闭环间隙（replan=5 ⇒ 250ms、replan=10 ⇒ 500ms），每档 15 次取 p50：
 
   | 配置 | 无间隙（bench 口径） | 150ms 间隙 | 250ms 间隙（r=5） | 500ms 间隙（r=10） |
