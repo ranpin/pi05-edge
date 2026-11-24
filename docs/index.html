@@ -95,7 +95,7 @@
     <!-- ============ 评测结果 ============ -->
     <section class="ds-section" id="results">
       <h2 class="ds-h2">评测结果</h2>
-      <p class="sec-lead"><b>测试数据集与协议</b>：LIBERO <b>spatial</b> 套件（10 个任务，每配置 10 task × 10 trial = <b>100 episode</b>，一 trial 一固定初始状态，seed 7），照 openpi 官方 <code>examples/libero</code> 协议——<code>replan_steps=5</code>、20 Hz 控制、成功判据 = 环境返回的 <code>done</code>。延迟在 Orin 上测两口径：<b>L1</b> = 本地纯推理墙钟（in-process，不含网络），<b>L2</b> = obs→Orin→action 端到端往返（跨机 websocket，client 侧计时）。官方报告值 spatial = <b>98.8</b>（500 ep）；本页 100 ep 为缩减样本，是<b>校准</b>（证明 harness 正确）而非超越。</p>
+      <p class="sec-lead"><b>测试数据集与协议</b>：LIBERO <b>spatial</b> 套件（10 个任务，每配置 10 task × 10 trial = <b>100 episode</b>，一 trial 一固定初始状态，seed 7），照 openpi 官方 <code>examples/libero</code> 协议——<code>replan_steps=5</code>、20 Hz 控制、成功判据 = 环境返回的 <code>done</code>。延迟在 Orin 上测两口径：<b>L1</b> = 本地纯推理墙钟（in-process，不含网络），<b>L2</b> = obs→Orin→action 端到端往返（跨机 websocket，client 侧计时）。官方报告值 spatial = <b>98.8</b>（官方协议每套件 500 ep = 10 tasks × 50 初始状态）；本页 100 ep（10×10，1/5 规模、CI ±5 pp）为<b>校准级</b>（证明 harness 正确）而非超越；G5 前沿各臂 20 ep（2 tasks × 10，CI ±20 pp）为<b>筛查级</b>。</p>
 
       <div class="stats">
         <div class="stat"><div class="v">99<small>%</small></div><div class="k">成功率 @ num_steps=10<br>100 ep · 官方报告 98.8</div></div>
