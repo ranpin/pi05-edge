@@ -48,21 +48,15 @@ fig.tight_layout()
 fig.savefig(f"{OUT}/fig2_roofline.png")
 plt.close(fig)
 
-# ---------- 图 3：延迟-成功率前沿 ----------
-# (name, L1 ms, success, n, marker, color)
+# ---------- 图 3：延迟-成功率前沿（全量 100 轮） ----------
 arms = [
-    ("BF16 · replan=5（保活/连续）", 207.5, 20 / 20, "o", "#2f6f4f"),
-    ("BF16 · replan=5（含集间静默）", 274, 20 / 20, "o", "#4a78b5"),
-    ("BF16 · replan=10", 282, 20 / 20, "D", "#4a78b5"),
-    ("cache=2 (BF16)", 202, 15 / 20, "s", "#c47f2a"),
-    ("全 INT8", 207, 15 / 20, "^", "#9b3f3f"),
-    ("仅 encoder INT8", 224, 13 / 20, "v", "#9b3f3f"),
-    ("BF16 + vision pool=2", 138.7, 16 / 20, "P", "#7b5aa6"),
+    ("BF16 · replan=5 / 10", 207, 99 / 100, "o", "#4a78b5"),
+    ("cache=2 (BF16)", 157, 78 / 100, "s", "#c47f2a"),
+    ("全 INT8", 147, 72 / 100, "^", "#9b3f3f"),
+    ("视觉池化 pool=2", 135, 72 / 100, "P", "#7b5aa6"),
+    ("pool=2 + replan=10", 137, 77 / 100, "X", "#7b5aa6"),
 ]
-fig, ax = plt.subplots(figsize=(3.6, 3.1))
-for name, ms, acc, mk, c in arms:
-    ax.scatter(ms, acc * 100, marker=mk, s=42, color=c, zorder=3, label=name)
-# Wilson 95% CI 误差棒（n=20）
+fig, ax = plt.subplots(figsize=(3.8, 3.1))
 def wilson(k, n, z=1.96):
     p = k / n
     d = 1 + z * z / n
@@ -70,17 +64,18 @@ def wilson(k, n, z=1.96):
     h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
     return 100 * (c - h) / d, 100 * (c + h) / d
 for name, ms, acc, mk, c in arms:
-    lo, hi = wilson(acc * 20, 20)
-    yerr = [[max(0.0, acc * 100 - lo)], [max(0.0, hi - acc * 100)]]
-    ax.errorbar(ms, acc * 100, yerr=yerr,
-                fmt="none", ecolor=c, elinewidth=0.8, capsize=2, alpha=0.7, zorder=2)
-ax.axhline(100, color="#888", lw=0.6, ls=":")
+    k = acc * 100
+    ax.scatter(ms, k, marker=mk, s=46, color=c, zorder=3, label=name)
+    lo, hi = wilson(k, 100)
+    yerr = [[max(0.0, k - lo)], [max(0.0, hi - k)]]
+    ax.errorbar(ms, k, yerr=yerr, fmt="none", ecolor=c, elinewidth=0.8, capsize=2, alpha=0.7, zorder=2)
+ax.axhline(98.8, color="#888", lw=0.6, ls=":")
 ax.set_xlabel("server L1 延迟 (ms)")
 ax.set_ylabel("成功率 (%)")
-ax.set_xlim(125, 305)
-ax.set_ylim(50, 108)
-ax.set_title("libero_spatial · seed 7 · n=10/task", fontsize=9)
-ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.30), ncol=2, fontsize=7)
+ax.set_xlim(118, 232)
+ax.set_ylim(60, 106)
+ax.set_title("libero_spatial · seed 7 · n=100/臂", fontsize=9)
+ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.24), ncol=2, fontsize=6.8)
 fig.tight_layout()
 fig.savefig(f"{OUT}/fig3_frontier.png")
 plt.close(fig)

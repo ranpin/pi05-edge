@@ -1,0 +1,277 @@
+[robosuite WARNING] No private macro file found! (__init__.py:7)
+[robosuite WARNING] It is recommended to use a private macro file (__init__.py:8)
+[robosuite WARNING] To setup, run: python /data/tmp/chenrunbin/pi05_orin/venv/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (__init__.py:9)
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+INFO:root:Task suite: libero_spatial | 10/10 tasks | replan_steps=5 | prefetch=False
+INFO:root:Waiting for server at ws://30.245.40.99:8000...
+INFO:root:keep-alive enabled (period 200ms)
+INFO:root:Connected. Server metadata: {}
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  0%|          | 0/10 [00:00<?, ?it/s][Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+[Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+
+  0%|          | 0/10 [00:00<?, ?it/s][AINFO:root:action_chunk shape=(10, 7)
+INFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep0 success=True steps=82 L2=226.62ms server_L1=152.12ms
+
+ 10%|█         | 1/10 [00:19<02:54, 19.35s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep1 success=True steps=87 L2=221.55ms server_L1=137.62ms
+
+ 20%|██        | 2/10 [00:39<02:39, 19.88s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep2 success=True steps=197 L2=225.95ms server_L1=134.33ms
+
+ 30%|███       | 3/10 [01:22<03:33, 30.52s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep3 success=True steps=128 L2=224.62ms server_L1=136.9ms
+
+ 40%|████      | 4/10 [01:51<02:58, 29.73s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep4 success=True steps=128 L2=214.17ms server_L1=134.55ms
+
+ 50%|█████     | 5/10 [02:20<02:27, 29.41s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep5 success=True steps=86 L2=212.81ms server_L1=135.73ms
+
+ 60%|██████    | 6/10 [02:40<01:45, 26.25s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep6 success=True steps=95 L2=204.74ms server_L1=135.21ms
+
+ 70%|███████   | 7/10 [03:02<01:14, 24.92s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep7 success=True steps=140 L2=220.23ms server_L1=133.76ms
+
+ 80%|████████  | 8/10 [03:33<00:53, 26.99s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep8 success=True steps=90 L2=217.23ms server_L1=133.76ms
+
+ 90%|█████████ | 9/10 [03:55<00:25, 25.16s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep9 success=False steps=230 L2=240.73ms server_L1=133.53ms
+
+100%|██████████| 10/10 [04:44<00:00, 32.62s/it][A
+                                               [AINFO:root:Task 0 (pick up the black bowl between the plate and the ramekin and place it on the plate) success: 9/10
+ 10%|█         | 1/10 [04:46<42:59, 286.66s/it][Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+[Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+
+  0%|          | 0/10 [00:00<?, ?it/s][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep0 success=True steps=133 L2=236.33ms server_L1=138.15ms
+
+ 10%|█         | 1/10 [00:29<04:26, 29.62s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep1 success=True steps=112 L2=229.9ms server_L1=136.48ms
+
+ 20%|██        | 2/10 [00:54<03:35, 26.99s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep2 success=False steps=230 L2=235.98ms server_L1=134.47ms
+
+ 30%|███       | 3/10 [01:43<04:18, 36.91s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep3 success=False steps=230 L2=229.9ms server_L1=135.48ms
+
+ 40%|████      | 4/10 [02:32<04:10, 41.80s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep4 success=False steps=230 L2=219.34ms server_L1=134.56ms
+
+ 50%|█████     | 5/10 [03:22<03:42, 44.54s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep5 success=False steps=230 L2=218.15ms server_L1=136.51ms
+
+ 60%|██████    | 6/10 [04:10<03:02, 45.71s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep6 success=False steps=230 L2=220.34ms server_L1=134.57ms
+
+ 70%|███████   | 7/10 [04:59<02:20, 46.94s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep7 success=True steps=123 L2=231.54ms server_L1=134.87ms
+
+ 80%|████████  | 8/10 [05:27<01:21, 40.76s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep8 success=True steps=128 L2=225.77ms server_L1=134.83ms
+
+ 90%|█████████ | 9/10 [05:55<00:36, 36.96s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep9 success=True steps=117 L2=218.98ms server_L1=136.82ms
+
+100%|██████████| 10/10 [06:21<00:00, 33.63s/it][A
+                                               [AINFO:root:Task 1 (pick up the black bowl next to the ramekin and place it on the plate) success: 5/10
+ 20%|██        | 2/10 [11:10<45:51, 343.96s/it][Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+[Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+
+  0%|          | 0/10 [00:00<?, ?it/s][AINFO:root:[pick up the black bowl from table center and place it on the plate] ep0 success=True steps=125 L2=203.51ms server_L1=137.78ms
+
+ 10%|█         | 1/10 [00:28<04:15, 28.35s/it][AINFO:root:[pick up the black bowl from table center and place it on the plate] ep1 success=True steps=127 L2=213.53ms server_L1=133.24ms
+
+ 20%|██        | 2/10 [00:57<03:48, 28.57s/it][AINFO:root:[pick up the black bowl from table center and place it on the plate] ep2 success=True steps=120 L2=204.65ms server_L1=133.23ms
+
+ 30%|███       | 3/10 [01:24<03:16, 28.02s/it][AINFO:root:[pick up the black bowl from table center and place it on the plate] ep3 success=True steps=139 L2=195.81ms server_L1=134.33ms
+
+ 40%|████      | 4/10 [01:55<02:55, 29.21s/it][AINFO:root:[pick up the black bowl from table center and place it on the plate] ep4 success=True steps=128 L2=215.42ms server_L1=134.62ms
+
+ 50%|█████     | 5/10 [02:24<02:25, 29.08s/it][AINFO:root:[pick up the black bowl from table center and place it on the plate] ep5 success=True steps=119 L2=195.68ms server_L1=135.99ms
+
+ 60%|██████    | 6/10 [02:51<01:53, 28.30s/it][AINFO:root:[pick up the black bowl from table center and place it on the plate] ep6 success=True steps=123 L2=201.75ms server_L1=135.57ms
+
+ 70%|███████   | 7/10 [03:18<01:24, 28.09s/it][AINFO:root:[pick up the black bowl from table center and place it on the plate] ep7 success=True steps=123 L2=209.52ms server_L1=133.34ms
+
+ 80%|████████  | 8/10 [03:46<00:55, 28.00s/it][AINFO:root:[pick up the black bowl from table center and place it on the plate] ep8 success=True steps=167 L2=196.9ms server_L1=135.34ms
+
+ 90%|█████████ | 9/10 [04:23<00:30, 30.78s/it][AINFO:root:[pick up the black bowl from table center and place it on the plate] ep9 success=True steps=137 L2=198.35ms server_L1=135.67ms
+
+100%|██████████| 10/10 [04:54<00:00, 30.73s/it][A
+                                               [AINFO:root:Task 2 (pick up the black bowl from table center and place it on the plate) success: 10/10
+ 30%|███       | 3/10 [16:06<37:34, 322.14s/it][Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+[Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+
+  0%|          | 0/10 [00:00<?, ?it/s][AINFO:root:[pick up the black bowl on the cookie box and place it on the plate] ep0 success=True steps=97 L2=222.75ms server_L1=137.3ms
+
+ 10%|█         | 1/10 [00:22<03:22, 22.51s/it][AINFO:root:[pick up the black bowl on the cookie box and place it on the plate] ep1 success=False steps=230 L2=219.12ms server_L1=133.4ms
+
+ 20%|██        | 2/10 [01:12<05:07, 38.39s/it][AINFO:root:[pick up the black bowl on the cookie box and place it on the plate] ep2 success=True steps=92 L2=216.05ms server_L1=133.9ms
+
+ 30%|███       | 3/10 [01:33<03:33, 30.55s/it][AINFO:root:[pick up the black bowl on the cookie box and place it on the plate] ep3 success=True steps=102 L2=197.98ms server_L1=135.41ms
+
+ 40%|████      | 4/10 [01:56<02:46, 27.70s/it][AINFO:root:[pick up the black bowl on the cookie box and place it on the plate] ep4 success=True steps=101 L2=202.21ms server_L1=135.1ms
+
+ 50%|█████     | 5/10 [02:19<02:10, 26.06s/it][AINFO:root:[pick up the black bowl on the cookie box and place it on the plate] ep5 success=True steps=112 L2=222.63ms server_L1=135.07ms
+
+ 60%|██████    | 6/10 [02:45<01:43, 25.90s/it][AINFO:root:[pick up the black bowl on the cookie box and place it on the plate] ep6 success=True steps=103 L2=215.35ms server_L1=135.05ms
+
+ 70%|███████   | 7/10 [03:08<01:15, 25.14s/it][AINFO:root:[pick up the black bowl on the cookie box and place it on the plate] ep7 success=False steps=230 L2=203.28ms server_L1=138.86ms
+
+ 80%|████████  | 8/10 [03:55<01:04, 32.11s/it][AINFO:root:[pick up the black bowl on the cookie box and place it on the plate] ep8 success=True steps=96 L2=218.75ms server_L1=134.26ms
+
+ 90%|█████████ | 9/10 [04:18<00:29, 29.05s/it][AINFO:root:[pick up the black bowl on the cookie box and place it on the plate] ep9 success=True steps=105 L2=206.81ms server_L1=134.69ms
+
+100%|██████████| 10/10 [04:42<00:00, 27.57s/it][A
+                                               [AINFO:root:Task 3 (pick up the black bowl on the cookie box and place it on the plate) success: 8/10
+ 40%|████      | 4/10 [20:51<30:43, 307.32s/it][Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+[Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+
+  0%|          | 0/10 [00:00<?, ?it/s][AINFO:root:[pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate] ep0 success=False steps=230 L2=195.74ms server_L1=134.98ms
+
+ 10%|█         | 1/10 [00:49<07:27, 49.76s/it][AINFO:root:[pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate] ep1 success=False steps=230 L2=200.02ms server_L1=135.07ms
+
+ 20%|██        | 2/10 [01:39<06:36, 49.62s/it][AINFO:root:[pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate] ep2 success=False steps=230 L2=201.72ms server_L1=134.73ms
+
+ 30%|███       | 3/10 [02:28<05:47, 49.64s/it][AINFO:root:[pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate] ep3 success=True steps=200 L2=203.51ms server_L1=135.37ms
+
+ 40%|████      | 4/10 [03:12<04:43, 47.29s/it][AINFO:root:[pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate] ep4 success=True steps=159 L2=189.19ms server_L1=135.88ms
+
+ 50%|█████     | 5/10 [03:47<03:34, 42.86s/it][AINFO:root:[pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate] ep5 success=False steps=230 L2=194.22ms server_L1=134.66ms
+
+ 60%|██████    | 6/10 [04:37<03:00, 45.08s/it][AINFO:root:[pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate] ep6 success=True steps=177 L2=221.01ms server_L1=136.44ms
+
+ 70%|███████   | 7/10 [05:15<02:08, 42.98s/it][AINFO:root:[pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate] ep7 success=False steps=230 L2=197.76ms server_L1=134.15ms
+
+ 80%|████████  | 8/10 [06:05<01:30, 45.10s/it][AINFO:root:[pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate] ep8 success=True steps=159 L2=201.07ms server_L1=134.51ms
+
+ 90%|█████████ | 9/10 [06:40<00:41, 41.95s/it][AINFO:root:[pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate] ep9 success=True steps=182 L2=198.59ms server_L1=134.14ms
+
+100%|██████████| 10/10 [07:20<00:00, 41.30s/it][A
+                                               [AINFO:root:Task 4 (pick up the black bowl in the top drawer of the wooden cabinet and place it on the plate) success: 5/10
+ 50%|█████     | 5/10 [28:13<29:40, 356.01s/it][Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+[Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+
+  0%|          | 0/10 [00:00<?, ?it/s][AINFO:root:[pick up the black bowl on the ramekin and place it on the plate] ep0 success=True steps=118 L2=151.19ms server_L1=134.35ms
+
+ 10%|█         | 1/10 [00:27<04:04, 27.15s/it][AINFO:root:[pick up the black bowl on the ramekin and place it on the plate] ep1 success=True steps=121 L2=171.75ms server_L1=133.94ms
+
+ 20%|██        | 2/10 [00:54<03:39, 27.43s/it][AINFO:root:[pick up the black bowl on the ramekin and place it on the plate] ep2 success=True steps=174 L2=170.87ms server_L1=135.16ms
+
+ 30%|███       | 3/10 [01:33<03:47, 32.46s/it][AINFO:root:[pick up the black bowl on the ramekin and place it on the plate] ep3 success=True steps=126 L2=153.22ms server_L1=135.2ms
+
+ 40%|████      | 4/10 [02:01<03:05, 30.88s/it][AINFO:root:[pick up the black bowl on the ramekin and place it on the plate] ep4 success=True steps=116 L2=156.8ms server_L1=134.65ms
+
+ 50%|█████     | 5/10 [02:28<02:26, 29.38s/it][AINFO:root:[pick up the black bowl on the ramekin and place it on the plate] ep5 success=False steps=230 L2=159.52ms server_L1=135.17ms
+
+ 60%|██████    | 6/10 [03:18<02:25, 36.28s/it][AINFO:root:[pick up the black bowl on the ramekin and place it on the plate] ep6 success=True steps=119 L2=170.02ms server_L1=135.3ms
+
+ 70%|███████   | 7/10 [03:45<01:39, 33.26s/it][AINFO:root:[pick up the black bowl on the ramekin and place it on the plate] ep7 success=False steps=230 L2=240.86ms server_L1=134.37ms
+
+ 80%|████████  | 8/10 [04:34<01:16, 38.49s/it][AINFO:root:[pick up the black bowl on the ramekin and place it on the plate] ep8 success=False steps=230 L2=194.42ms server_L1=134.27ms
+
+ 90%|█████████ | 9/10 [05:24<00:41, 41.98s/it][AINFO:root:[pick up the black bowl on the ramekin and place it on the plate] ep9 success=True steps=106 L2=149.86ms server_L1=136.56ms
+
+100%|██████████| 10/10 [05:48<00:00, 36.56s/it][A
+                                               [AINFO:root:Task 5 (pick up the black bowl on the ramekin and place it on the plate) success: 7/10
+ 60%|██████    | 6/10 [34:04<23:37, 354.30s/it][Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+[Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+
+  0%|          | 0/10 [00:00<?, ?it/s][AINFO:root:[pick up the black bowl next to the cookie box and place it on the plate] ep0 success=True steps=118 L2=205.3ms server_L1=133.98ms
+
+ 10%|█         | 1/10 [00:26<04:01, 26.78s/it][AINFO:root:[pick up the black bowl next to the cookie box and place it on the plate] ep1 success=False steps=230 L2=219.53ms server_L1=134.81ms
+
+ 20%|██        | 2/10 [01:16<05:21, 40.20s/it][AINFO:root:[pick up the black bowl next to the cookie box and place it on the plate] ep2 success=True steps=120 L2=210.73ms server_L1=135.47ms
+
+ 30%|███       | 3/10 [01:43<04:00, 34.37s/it][AINFO:root:[pick up the black bowl next to the cookie box and place it on the plate] ep3 success=False steps=230 L2=213.96ms server_L1=134.47ms
+
+ 40%|████      | 4/10 [02:33<04:02, 40.35s/it][AINFO:root:[pick up the black bowl next to the cookie box and place it on the plate] ep4 success=True steps=117 L2=223.87ms server_L1=133.72ms
+
+ 50%|█████     | 5/10 [03:00<02:57, 35.46s/it][AINFO:root:[pick up the black bowl next to the cookie box and place it on the plate] ep5 success=True steps=127 L2=232.29ms server_L1=133.99ms
+
+ 60%|██████    | 6/10 [03:28<02:12, 33.20s/it][AINFO:root:[pick up the black bowl next to the cookie box and place it on the plate] ep6 success=True steps=122 L2=224.0ms server_L1=134.55ms
+
+ 70%|███████   | 7/10 [03:56<01:34, 31.42s/it][AINFO:root:[pick up the black bowl next to the cookie box and place it on the plate] ep7 success=True steps=131 L2=226.26ms server_L1=134.42ms
+
+ 80%|████████  | 8/10 [04:26<01:01, 30.90s/it][AINFO:root:[pick up the black bowl next to the cookie box and place it on the plate] ep8 success=False steps=230 L2=208.74ms server_L1=134.21ms
+
+ 90%|█████████ | 9/10 [05:16<00:36, 36.81s/it][AINFO:root:[pick up the black bowl next to the cookie box and place it on the plate] ep9 success=True steps=125 L2=224.63ms server_L1=134.58ms
+
+100%|██████████| 10/10 [05:44<00:00, 34.24s/it][A
+                                               [AINFO:root:Task 6 (pick up the black bowl next to the cookie box and place it on the plate) success: 7/10
+ 70%|███████   | 7/10 [39:51<17:35, 351.87s/it][Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+[Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+
+  0%|          | 0/10 [00:00<?, ?it/s][AINFO:root:[pick up the black bowl on the stove and place it on the plate] ep0 success=True steps=147 L2=180.43ms server_L1=134.01ms
+
+ 10%|█         | 1/10 [00:32<04:55, 32.79s/it][AINFO:root:[pick up the black bowl on the stove and place it on the plate] ep1 success=True steps=132 L2=196.25ms server_L1=134.92ms
+
+ 20%|██        | 2/10 [01:02<04:08, 31.00s/it][AINFO:root:[pick up the black bowl on the stove and place it on the plate] ep2 success=True steps=142 L2=181.85ms server_L1=134.22ms
+
+ 30%|███       | 3/10 [01:34<03:39, 31.38s/it][AINFO:root:[pick up the black bowl on the stove and place it on the plate] ep3 success=True steps=143 L2=183.38ms server_L1=134.22ms
+
+ 40%|████      | 4/10 [02:06<03:10, 31.71s/it][AINFO:root:[pick up the black bowl on the stove and place it on the plate] ep4 success=True steps=139 L2=181.12ms server_L1=134.6ms
+
+ 50%|█████     | 5/10 [02:37<02:37, 31.50s/it][AINFO:root:[pick up the black bowl on the stove and place it on the plate] ep5 success=True steps=135 L2=194.12ms server_L1=134.8ms
+
+ 60%|██████    | 6/10 [03:08<02:04, 31.16s/it][AINFO:root:[pick up the black bowl on the stove and place it on the plate] ep6 success=True steps=148 L2=185.7ms server_L1=134.24ms
+
+ 70%|███████   | 7/10 [03:41<01:35, 31.77s/it][AINFO:root:[pick up the black bowl on the stove and place it on the plate] ep7 success=True steps=215 L2=213.18ms server_L1=134.77ms
+
+ 80%|████████  | 8/10 [04:28<01:13, 36.65s/it][AINFO:root:[pick up the black bowl on the stove and place it on the plate] ep8 success=False steps=230 L2=191.66ms server_L1=134.17ms
+
+ 90%|█████████ | 9/10 [05:18<00:40, 40.72s/it][AINFO:root:[pick up the black bowl on the stove and place it on the plate] ep9 success=False steps=230 L2=221.53ms server_L1=134.39ms
+
+100%|██████████| 10/10 [06:07<00:00, 43.55s/it][A
+                                               [AINFO:root:Task 7 (pick up the black bowl on the stove and place it on the plate) success: 8/10
+ 80%|████████  | 8/10 [46:01<11:55, 357.64s/it][Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+[Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+
+  0%|          | 0/10 [00:00<?, ?it/s][AINFO:root:[pick up the black bowl next to the plate and place it on the plate] ep0 success=False steps=230 L2=223.25ms server_L1=133.98ms
+
+ 10%|█         | 1/10 [00:49<07:25, 49.47s/it][AINFO:root:[pick up the black bowl next to the plate and place it on the plate] ep1 success=False steps=230 L2=232.2ms server_L1=133.41ms
+
+ 20%|██        | 2/10 [01:38<06:35, 49.43s/it][AINFO:root:[pick up the black bowl next to the plate and place it on the plate] ep2 success=True steps=162 L2=214.32ms server_L1=134.71ms
+
+ 30%|███       | 3/10 [02:14<05:01, 43.10s/it][AINFO:root:[pick up the black bowl next to the plate and place it on the plate] ep3 success=False steps=230 L2=231.26ms server_L1=133.26ms
+
+ 40%|████      | 4/10 [03:03<04:33, 45.57s/it][AINFO:root:[pick up the black bowl next to the plate and place it on the plate] ep4 success=True steps=108 L2=211.48ms server_L1=135.33ms
+
+ 50%|█████     | 5/10 [03:28<03:09, 37.96s/it][AINFO:root:[pick up the black bowl next to the plate and place it on the plate] ep5 success=True steps=127 L2=232.81ms server_L1=133.11ms
+
+ 60%|██████    | 6/10 [03:56<02:19, 34.75s/it][AINFO:root:[pick up the black bowl next to the plate and place it on the plate] ep6 success=True steps=108 L2=222.14ms server_L1=137.41ms
+
+ 70%|███████   | 7/10 [04:21<01:34, 31.38s/it][AINFO:root:[pick up the black bowl next to the plate and place it on the plate] ep7 success=True steps=109 L2=230.57ms server_L1=135.81ms
+
+ 80%|████████  | 8/10 [04:45<00:58, 29.22s/it][AINFO:root:[pick up the black bowl next to the plate and place it on the plate] ep8 success=True steps=119 L2=219.94ms server_L1=133.22ms
+
+ 90%|█████████ | 9/10 [05:12<00:28, 28.40s/it][AINFO:root:[pick up the black bowl next to the plate and place it on the plate] ep9 success=True steps=110 L2=193.21ms server_L1=137.09ms
+
+100%|██████████| 10/10 [05:37<00:00, 27.31s/it][A
+                                               [AINFO:root:Task 8 (pick up the black bowl next to the plate and place it on the plate) success: 7/10
+ 90%|█████████ | 9/10 [51:41<05:51, 351.95s/it][Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+[Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+
+  0%|          | 0/10 [00:00<?, ?it/s][AINFO:root:[pick up the black bowl on the wooden cabinet and place it on the plate] ep0 success=True steps=134 L2=197.94ms server_L1=133.87ms
+
+ 10%|█         | 1/10 [00:30<04:31, 30.13s/it][AINFO:root:[pick up the black bowl on the wooden cabinet and place it on the plate] ep1 success=True steps=137 L2=205.61ms server_L1=134.98ms
+
+ 20%|██        | 2/10 [01:00<04:03, 30.49s/it][AINFO:root:[pick up the black bowl on the wooden cabinet and place it on the plate] ep2 success=True steps=148 L2=211.12ms server_L1=133.54ms
+
+ 30%|███       | 3/10 [01:33<03:41, 31.69s/it][AINFO:root:[pick up the black bowl on the wooden cabinet and place it on the plate] ep3 success=True steps=214 L2=186.98ms server_L1=134.8ms
+
+ 40%|████      | 4/10 [02:20<03:45, 37.54s/it][AINFO:root:[pick up the black bowl on the wooden cabinet and place it on the plate] ep4 success=True steps=149 L2=210.19ms server_L1=134.2ms
+
+ 50%|█████     | 5/10 [02:53<02:59, 35.99s/it][AINFO:root:[pick up the black bowl on the wooden cabinet and place it on the plate] ep5 success=True steps=147 L2=210.36ms server_L1=134.04ms
+
+ 60%|██████    | 6/10 [03:26<02:19, 34.97s/it][AINFO:root:[pick up the black bowl on the wooden cabinet and place it on the plate] ep6 success=False steps=230 L2=193.95ms server_L1=135.29ms
+
+ 70%|███████   | 7/10 [04:16<01:59, 39.91s/it][AINFO:root:[pick up the black bowl on the wooden cabinet and place it on the plate] ep7 success=False steps=230 L2=178.1ms server_L1=138.76ms
+
+ 80%|████████  | 8/10 [05:01<01:23, 41.55s/it][AINFO:root:[pick up the black bowl on the wooden cabinet and place it on the plate] ep8 success=False steps=230 L2=209.55ms server_L1=135.1ms
+
+ 90%|█████████ | 9/10 [05:51<00:44, 44.15s/it][AINFO:root:[pick up the black bowl on the wooden cabinet and place it on the plate] ep9 success=False steps=230 L2=201.13ms server_L1=136.09ms
+
+100%|██████████| 10/10 [06:41<00:00, 45.87s/it][A
+                                               [AINFO:root:Task 9 (pick up the black bowl on the wooden cabinet and place it on the plate) success: 6/10
+100%|██████████| 10/10 [58:24<00:00, 367.88s/it]100%|██████████| 10/10 [58:24<00:00, 350.47s/it]
+INFO:root:{
+  "SUMMARY": {
+    "task_suite": "libero_spatial",
+    "replan_steps": 5,
+    "prefetch": false,
+    "tasks_evaluated": 10,
+    "total_episodes": 100,
+    "total_successes": 72,
+    "success_rate": 0.72,
+    "l2_mean_ms": 207.19,
+    "l2_median_ms": 209.23,
+    "server_infer_mean_ms": 135.0
+  }
+}
