@@ -2,7 +2,7 @@
 
 > **呈现主页面**。方法与可复现细节见 [METHODOLOGY.md](METHODOLOGY.md)，全流程踩坑见 [PROBLEMS.md](PROBLEMS.md)。
 >
-> **状态**：G1 / G2 已完成并有实测数据；**G3 桥接闭环冒烟通过（2/2）+ Top2 async prefetch 墙已实测**；**G4 延迟分解 + quality 轴 + roofline 均已实测（prefix 71% / action expert 29%；num_steps 10/5/1 = 99/100/98%，n=100 下无可测损失·CI 重叠；prefix 两段均 compute-bound ⇒ weight-only INT4 零收益）**；G3 全量成功率评测、G5 待做。本页只写**已实测**或**已从源码核实**的内容；推导值与未测项均显式标注。
+> **状态**：G1 / G2 / G3 / G4 / **G5 均已完成并有实测数据**；**G5：FlashRT 复现（INT8 130 ms / BF16 179 ms bench）+ 四臂闭环前沿（BF16 274 ms/100%、cache=2 202 ms/75%、全 INT8 207 ms/75%、仅 encoder INT8 224 ms/65%，n=10/task）+ INT8 精度归因（校准数据不是杠杆，固有量化误差）**；G3 全量 500 ep 成功率评测待做。本页只写**已实测**或**已从源码核实**的内容；推导值与未测项均显式标注。
 
 ## 摘要
 
@@ -28,7 +28,9 @@
 | G4 | 延迟花在哪？ | num_steps 扫描（in-process，每值 N=15）+ 延迟分解 | ✅ **prefix（SigLIP+Gemma2B）368ms=71% vs action expert 14.7ms/步=29%**，线性度完美（implied per_step 14.6-14.8） | num_steps→1 也只到 383ms（prefix 是地板）⇒ 破墙须压 prefix |
 | G4 quality 轴 | 减 num_steps 会伤成功率吗？ | 闭环 num_steps=10/5/1 各 100 ep（replan=5、sync、seed 7） | ✅ **99/100/98%，三档 95% CI 高度重叠 ⇒ n=100 下无可测损失**（与 rectified flow 一致；CI 宽 5–7pp 排除不了几个 pp 差异）；throttled L1 585→517→458 交叉验证分解 | 地板 383ms 仍 >250ms 预算 ⇒ prefix 是墙根 |
 | G4 roofline | prefix 是算力还是访存瓶颈？量化挪得动吗？ | 实测设备峰值 + 逐相位 FLOPs/访存 → roofline（表 6） | ✅ **prefix 两段均 compute-bound**（AI 266/998 ≫ 脊点 192）⇒ **weight-only INT4 零收益**；仅 memory-bound expert step（AI 9）拿 4× | 能挪 prefix 的只有 W8A8/TRT ⇒ G5 重定位为带 kill 判据的可行性探针 |
-| G5 | 能否压 prefix（368ms 地板）？ | W8A8 / TRT 导出可行性探针（预注册 kill 判据） | 🔜 加分项；roofline 已排除 weight-only INT4；不通则写成墙结论 | — |
+| G5-A 复现 | W8A8 在真机能拿多少？ | FlashRT INT8 在 Orin 复现（bench + 闭环） | ✅ **INT8 128.6 ms / BF16 178.8 ms（bench 连续）**；INT8/BF16=1.39× ≈ roofline 预测 1.37×（预测力验证） | 更快了，精度还准吗？ |
+| G5-B 精度 | INT8 掉精度是校准问题吗？ | 源码核实 + 校准帧/校准量对拍（1/24/190 帧）+ 模块消融 | ✅ **校准不是杠杆**：全 INT8 只取首帧、激活量化运行时动态；24 帧=190 帧输出逐位相同；损失=固有量化误差（cos 0.930；encoder/decoder 各半） | 哪种配置能两全？ |
+| G5-C 四臂 | 缓存/量化能否「省时且不掉点」？ | 四臂闭环同口径（n=10/task，replan=5，seed 7） | ❌ **无无损加速配置**：BF16 274 ms/100%；cache=2 202 ms/75%；全 INT8 207 ms/75%；仅 encoder INT8 224 ms/65%（被全 INT8 支配） | 出路改为调度层（replan=10）与架构层（见讨论） |
 
 > **地图 1（结构图 + 模块级资源账）**：模块级实测数据已随 G4 roofline 产出——逐相位 FLOPs / 访存 / 算力-访存瓶颈判定见下文**表 6**。结构图非必需交付，不预先画。
 
@@ -161,6 +163,33 @@ gap=1.0 探针期间并发采 GPU `cur_freq`（80 样本）：**17 @ 306 MHz（�
 **两条免量化的软件优化（roofline 暴露）**：① **SigLIP 三图合批**——现 3 次 batch-1 调用各重读一遍权重（bytes 2.49 G）且薄 GEMM 不 boost，利用率仅 22.9%；合成一次 3-图调用则权重只读一遍、GEMM 变厚 ⇒ 实测应显著向 22.7 ms roof 靠拢（推导，未实测）。② **prompt padding 浪费**——真实 prompt 仅 4 token 却 pad 到 200 槽，**~20% 的 prefill token 是 padding 白算**（软件可去掉，未实测）。
 **诚实边界**：相位是**各自单独 JIT**（非 `sample_actions` 融合整体），与表 4 残差同源；nvpmodel 未锁（靠 sustained 基准钉 boost 态）；量化列是 **roof 时间算术**，非真实量化推理实测（G5 才测）。原始日志入库 `results/g4_roofline/roofline_clean_run_2026-11-13.txt`。
 
+### 表 7 · G5：量化与缓存能把延迟压到哪一步，代价是什么（Orin，FlashRT，2026-11-24）
+
+**A. 复现（bench，连续运行口径）**
+
+| 配置 | p50 | Hz | 说明 |
+|---|---|---|---|
+| naive JAX BF16（G2 基线） | ~490 ms | 2.05 | 本项目原始实现 |
+| FlashRT BF16（融合 + CUDA graph） | 178.8 ms | 5.59 | 工程差距 2.74× |
+| **FlashRT INT8 W8A8（cache_frames=1）** | **128.6 ms** | **7.77** | INT8/BF16 = **1.39× ≈ roofline 预测 1.37×** |
+
+⇒ **roofline 的预测力被工业实现精确验证**：能挪 prefix 的正是 W8A8。但 bench 是连续运行值；闭环里推理间隙会掉频（DVFS，两轮复现）：250 ms 间隙下 INT8 ~170 ms、BF16 ~197 ms；500 ms 间隙下 184 / 231 ms。
+
+**B. 四臂闭环（同一口径：replan=5、seed 7、task0/task1 各 10 集、同一组初始化状态、230 步上限）**
+
+| 臂 | task0 | task1 | 合计 | server L1 | 失败形态 |
+|---|---|---|---|---|---|
+| **BF16（基线）** | 10/10 | 10/10 | **20/20 = 100%** | 274 ms | — |
+| **cache_frames=2（BF16）** | 8/10 | 7/10 | **15/20 = 75%**（Fisher vs BF16 p=0.047） | **202 ms** | 5 个全 230 步超时 |
+| **全 INT8 W8A8** | 10/10 | 5/10 | **15/20 = 75%**（p=0.047） | 207 ms | 5 个全 230 步超时 |
+| **仅 encoder INT8** | 10/10 | 3/10 | **13/20 = 65%**（p=0.008） | 224 ms | 7 个全 230 步超时 |
+
+**结论**：① **task0 对四臂全部免疫（均 10/10），掉点全部集中在 task1** ⇒ 是 task 相关敏感，不是全局能力崩塌。② **不存在「省时且不掉点」的配置**：两类杠杆都是「约 −25% 延迟 ⇄ task1 −25~35 pp」，失败形态一致（抓错动作→230 步超时）。③ **仅 encoder INT8 被全 INT8 支配**（更慢 224 vs 207、更差 65% vs 75%），无使用价值。④ 视觉缓存侦察（离线）：decode-only 省 72%（180→50 ms），但陈旧 prefix 的动作漂移显著（s=1 cos 0.96、s=2 0.92、s=5 0.76；换采样噪声基线 0.99）；整帧像素门控不优于盲目轮换（负结果），wrist 近景门控复用严格无损但只覆盖 ~10% 步。
+
+**C. INT8 精度归因（校准数据被排除）**：FlashRT 的 INT8 激活量化走**运行时动态 scale**，`calibrate()` 对全 INT8 路径只取首帧；视觉/encoder 的**静态** INT8 被源码默认禁用（静态视觉 INT8 实测 cosine 0.991→0.282）。对拍：24 帧 vs 190 帧校准**输出逐位相同**；INT8 vs BF16 动作余弦 **0.930**（min 0.59）且跨运行重复 ⇒ 损失为固有量化误差，**加校准数据/换校准集无法挽回**。模块消融：encoder 拿走 2/3 加速、误差 encoder/decoder 各约一半。⚠️ INT8 有跨进程不确定性（同配置两次可逐位相同、第三次 max|Δ|≈2.0，疑 autotune 选核），单次小样本不可下结论。
+
+**诚实边界**：四臂各 n=10/task（±20 pp 量级分辨力）；仅 libero_spatial、单 seed、纯仿真；L1 含 DVFS 间隙效应；INT8 跨进程不确定。原始日志 `results/g5_flashrt/`（bench/闭环/对拍/server 日志全套）。
+
 ## 方法
 
 ### I/O 三层次（分清这三层是讲清项目的前提）
@@ -213,13 +242,14 @@ gap=1.0 探针期间并发采 GPU `cur_freq`（80 样本）：**17 @ 306 MHz（�
 
 ## 讨论
 
-### 项目故事被这组数字改写了（两次）
+### 项目故事被这组数字改写了（三次）
 
 旧口径（沿用同硬件上另一个 VLA 项目的结论）是「Orin VLA ~2 Hz 进不了控制环」，听起来像**跑不动**。源码核实 + G3 闭环实测后，新口径是三段论：
 
 1. π0.5 在 Orin 上 L1 ≈ 490-504 ms；LIBERO 是 20 Hz 控制、官方 eval 每 5 步重规划 ⇒ 预算 250 ms，**超支 ~2×**，真机只能出 ~10 Hz。
 2. **`replan_steps` 是纯编排旋钮**——调到 10 把预算抬到 500 ms。但 G3 实测发现 **L1 不是常数**：同步闭环里 GPU 空转掉频（DVFS），L1 升到 587 ms ⇒ 117% 仍不可行；只有 async prefetch 让 GPU 持续忙（L1 回 504 ms）才拉回 ~101% 贴边。
-3. **而 prefetch 又撞上第二堵墙**：推理 ≈ chunk 执行时间 ⇒ prefetch 必须提前 1 整 chunk 用旧 obs ⇒ obs 陈旧毁掉成功率（实测 sync 24/24 vs prefetch 0/24，95% CI 互不重叠）。**⇒「20 Hz 实时」与「准确」不可兼得**，出路只有更快推理（G4/G5）或更低控制频率。
+3. **而 prefetch 又撞上第二堵墙**：推理 ≈ chunk 执行时间 ⇒ prefetch 必须提前 1 整 chunk 用旧 obs ⇒ obs 陈旧毁掉成功率（实测 sync 24/24 vs prefetch 0/24，95% CI 互不重叠）。**⇒「20 Hz 实时」与「准确」不可兼得**（该结论对 naive ~490–504 ms 推理成立），出路只有更快推理（G4/G5）或更低控制频率。
+4. **G5 把「不可兼得」从绝对命题改成分层命题**（2026-11-24）：FlashRT 复现证明推理本身可压到 **INT8 128.6 ms / BF16 178.8 ms**（bench 连续口径），INT8/BF16=1.39× 精确命中 roofline 预测 1.37× ⇒ **naive 实现不是芯片天花板，「墙」里有 ~2.7× 是工程差距**。但四臂闭环实测（表 7）显示：**每一条把延迟压进 250 ms 的路都要拿 task1 精度换**（cache=2 / 全 INT8 均 75%、仅 encoder 65%，BF16 保 100%），且 INT8 的偏好与校准无关（固有量化误差、24 帧=190 帧逐位相同）。⇒ 修正后的唯一诚实表述：**Orin 上 π0.5 的「实时×准确」前沿是可量化的两层——274 ms/100%（BF16）与 202–207 ms/75%（缓存或 INT8）；没有无损加速，保精度的调速只能靠调度层（replan=10 把预算抬到 500 ms）或改架构（分层/蒸馏/更强芯片）。**
 
 外加一条口径纪律：**LIBERO eval 没有实时 pacing，所以 benchmark 成功率与延迟是两条独立的轴**——复现 98.8 在 Orin 上 2 Hz 也能做到且**有效**（仿真按离散步推进、不等墙钟）；延迟只在**真机实时控制**里才是判据。把这两件事混成一个数字，正是同类项目最容易被打穿的地方。
 
@@ -259,6 +289,7 @@ gap=1.0 探针期间并发采 GPU `cur_freq`（80 样本）：**17 @ 306 MHz（�
 - **模型层零贡献**：用官方 fine-tuned 权重。复现 98.8 / 96.85 只是**校准步骤**（证明 harness 正确），不是成果；报告时必须标「官方报告值 vs 我复现值」。
 - **「端侧运行时」不能过度声称**：运行时应含调度/资源管理/编排。当前有延迟解剖 + 一层调度实验（Top2 prefetch 墙已实测：sync 24/24 vs prefetch 0/24，95% CI 互不重叠），但离完整运行时仍远，用词需谨慎。
 - **表 2 是推导值**，输入是实测 L1 + 源码协议参数；L2 已测（L2−L1 ≈ 7 ms，跨机网络开销可忽略、不吃余量）。
+- **G5 数字的口径**（表 7）：bench 128.6/178.8 ms 是**连续运行（GPU 保持 boost）**口径；闭环 L1（274/207/202 ms）含 DVFS 间隙效应；四臂各 **n=10/task**（±20 pp 级分辨力）、单 seed、仅 libero_spatial。**INT8 有跨进程不确定性**（同配置两次可逐位相同、第三次 max|Δ|≈2.0，疑 autotune 选核），INT8 结论基于多轮重复的方向一致性而非单次小样本。缓存结论基于 BF16 基座（INT8 下缓存收益未叠加测试）。「实时×准确两层前沿」的 scope 限本套件/本 checkpoint。
 - **构建可复现性缺口**：jetson-containers 构建链未 pin 上游 commit（除 openpi 本身 pin 在 `215abfb`），镜像 33.9 GB 未归档，只保留构建配方。
 
 ### 待办
@@ -266,6 +297,6 @@ gap=1.0 探针期间并发采 GPU `cur_freq`（80 样本）：**17 @ 306 MHz（�
 - **G3 全量**：`libero_spatial` 500 episode 复现官方 98.8（≈3.5–5 h Orin 时间），记差值、分歧定位到层。（桥接冒烟 + L2 已完成：L2−L1 ≈ 7 ms。）
 - **G4（主交付物）**：✅ **延迟分解 + quality 轴 + roofline 均已实测**。延迟分解（表 4）：prefix 368ms=71% / action expert 14.7ms/步=29%，num_steps→1 地板 383ms。quality 轴（表 5）：闭环 num_steps=10/5/1 各 100 ep = 99/100/98% ⇒ **n=100 下无可测损失（三档 95% CI 重叠，宽 5–7pp）**，但地板 383ms 仍 > 250ms 预算 ⇒ prefix 是墙根。roofline（表 6）：prefix 两段均 compute-bound（AI 266/998 ≫ 脊点 192）⇒ **weight-only INT4 零收益**、能挪 prefix 的只有 W8A8/TRT。
 - **Top2 续**：✅ prefetch 墙已补到 **n=24**（sync 24/24 CI[85.8,100] vs prefetch 0/24 CI[0,14.2]，两 CI 互不重叠 ⇒ 统计功效已足、从 anecdote 升级为有支撑）；可再探更聪明方案（temporal ensembling / obs 预测）能否缓解陈旧，但机制上「推理≈chunk 时长 ⇒ 必陈旧 1 chunk」是硬约束。要钉到几个 pp 需 n≥100，方向与量级已定。
-- **G5（重定位为可行性探针）**：roofline 已排除 weight-only INT4（对 prefix 零收益）；G5 只探 **W8A8 / TRT 导出**能否挪动 prefix，且**预注册 kill 判据**（如「W8A8 后 prefill 实测增益 <5% ⇒ 墙结论：flow-matching VLA 在 TRT 10.7 / sm_87 破不了 250ms」）。加分项，不通就如实写成墙结论。
+- **G5（已完成，表 7）**：✅ FlashRT Orin 复现（INT8 128.6 ms / BF16 178.8 ms bench，INT8/BF16=1.39×≈roofline 1.37×）+ 四臂闭环前沿（BF16 274/100%、cache=2 202/75%、全 INT8 207/75%、仅 encoder 224/65%）+ 精度归因（校准数据不是杠杆）。**结论：无无损加速配置**；保精度调速留给调度层（replan=10）与架构层。后续可选：每臂扩到 50+ 集钉死 CI；INT8+cache 叠加；TRT 导出（工程量大、优先级低）。
 - **demo 页**：✅ 已上线 <https://ranpin.github.io/pi05-edge/>（三板块单页：4 条 rollout 视频 + 3 张三线表 + 动态 SVG 插图；main /docs 直推 + Pages）。
 - **后期 Kaggle 微调**：少步推理微调（用 G4 的步数 Pareto 把前沿前推），闭合「训练→量化→部署→评测」全环。
