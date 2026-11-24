@@ -236,9 +236,17 @@ run Gemma2B prefill (over cached-or-fresh visual + fresh state) + action expert
 
   ⇒ **真实校准未挽回 task1**。1/5 与 dummy 的 2/5 在 n=5 下无统计区分度（**不可解读为「真实校准更差」**），但都远低于 BF16 的 5/5。结合旧 100ep INT8 run（task1 5/10）与 dummy smoke（2/5）三次独立观测，**稳健结论=INT8 对 task1 有实质精度损失（约 20–50% 区间），且非校准失配所致**；task0 在所有 INT8 配置下始终满血。
 - **对「无损」口径的限定**：FlashRT 的 cache_frames=1「无损」指 **INT8 单步输出 ≈ JAX BF16 参考**（cosine 1.000 是相对我们的 naive JAX 输出），属**单步数值近似**；闭环控制中每步小误差累积，特定 task（task1）成功率显著下降。⇒「数值无损」≠「任务无损」，须分开表述。
-- **待补**：① 全量 100ep BF16 + INT8 各跑拿稳健 CI（把「20–50%」收窄成可信区间）；② 精度对拍 cosine 量化 INT8 单步误差幅度。
+- **DVFS 掉频复验（2026-11-24，两轮独立复测一致）**：闭环 server L1（INT8 ~205 / BF16 ~274）显著高于 bench（128.6 / 178.8）。用同一 pipe、固定输入、在两次推理间插入 sleep 模拟闭环间隙（replan=5 ⇒ 250ms、replan=10 ⇒ 500ms），每档 15 次取 p50：
 
-**原始日志**：`results/g5_flashrt/`（bench_lossless_int8 / bench_bf16_reference / closedloop_int8_nostate_smoke / closedloop_bf16_smoke / closedloop_int8_statebug_partial / closedloop_int8_realcalib_smoke）。
+  | 配置 | 无间隙（bench 口径） | 150ms 间隙 | 250ms 间隙（r=5） | 500ms 间隙（r=10） |
+  |---|---|---|---|---|
+  | INT8 W8A8 | 129.1 | 145.9 | **170.4** | 183.8 |
+  | BF16 | 180.1 | 191.4 | **197.4** | 230.9 |
+
+  ⇒ ① bench 的 128.6/178.8 是**连续运行（GPU 保持 boost）**的下界；真实控制间隙让 GPU 掉频，replan=5 下 INT8 ~170ms、BF16 ~197ms——与 G3「同步闭环 L1 因 DVFS 504→587ms」是同一机制的独立复现。② 缺口仍未完全解释：闭环实测（206/274）比 250ms 间隙复现（170/197）还高 **~36/77ms**，来自 server 路径或集间边界（prompt 已做变化才 set_prompt 的缓存），**列为待剖面项**。③ 因此「BF16 实时」只能说：**连续控制 + 固定间隙下 197ms<250ms**；实测闭环数字更高，不作过度声称。
+- **待补**：① 全量 100ep BF16 + INT8 各跑拿稳健 CI（把「20–50%」收窄成可信区间）；② 精度对拍 cosine 量化 INT8 单步误差幅度；③ 闭环 server 路径 ~36/77ms 缺口剖面（逐段计时）。
+
+**原始日志**：`results/g5_flashrt/`（bench_lossless_int8 / bench_bf16_reference / closedloop_int8_nostate_smoke / closedloop_bf16_smoke / closedloop_int8_statebug_partial / closedloop_int8_realcalib_smoke / dvfs_gap_int8_bf16）。
 
 ## 5. 参考文献精读与论文可行性评估（2026-11-24）
 

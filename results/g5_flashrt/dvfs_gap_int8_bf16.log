@@ -1,0 +1,12 @@
+== INT8 ==
+gap=   0ms  p50=  129.1  p95=  129.2  min=  128.6
+gap= 150ms  p50=  145.9  p95=  158.2  min=  130.7
+gap= 250ms  p50=  170.4  p95=  173.3  min=  133.4
+gap= 500ms  p50=  183.8  p95=  195.7  min=  153.6
+DVFS_TEST_DONE
+== BF16 ==
+gap=   0ms  p50=  180.1  p95=  180.4  min=  179.8
+gap= 150ms  p50=  191.4  p95=  193.4  min=  180.5
+gap= 250ms  p50=  197.4  p95=  203.9  min=  188.2
+gap= 500ms  p50=  230.9  p95=  243.6  min=  208.8
+DVFS_TEST_DONE
