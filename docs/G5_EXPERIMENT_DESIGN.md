@@ -226,9 +226,19 @@ run Gemma2B prefill (over cached-or-fresh visual + fresh state) + action expert
   ⇒ **BF16 修好 task1，INT8 是掉精度根因**。FlashRT 宣称「cache_frames=1 逐位无损」是 INT8≈BF16 的**数值**近似，但**闭环成功率不无损**——INT8 小误差在控制中累积，特定 task（task1）掉到~40%（旧 100ep INT8 run task1 5/10 一致）。
 - **诚实结论（精度-速度权衡）**：① INT8 128ms(bench)/~205ms(闭环) 实时✓ 但部分 task 精度✗；② BF16 精度✓ 但闭环~274ms（replan=5 预算 250ms 贴边/略超，replan=10 预算 500ms 则实时✓）。**「无损 INT8 破墙」需要限定**：INT8 破延迟墙但有精度代价；BF16+replan=10 是另一条保精度破墙路。
 - **研究价值**：这恰是「边缘 VLA 量化的精度-速度-实时三维权衡」的实证发现，比单纯「复现 128ms」更有料，接论文叙事。
-- **待补**：① INT8 用**真实 LIBERO 数据校准**（当前 server 用随机 dummy 校准，可能 INT8 scale 失配；真实校准或可挽回精度）；② 全量 100ep BF16 + INT8 各跑拿稳健 CI；③ 精度对拍 cosine 量化 INT8 误差。
+- **真实数据校准复验（2026-11-24，闭环）**：为排除「INT8 scale 失配」这一解释，从 LIBERO task1 真实闭环采 **24 帧**（rot180+resize224，prompt 同 task1）作校准集，经 `FLASHRT_CALIB_OBS` 注入 server 重跑 task0+task1 各 5ep。
 
-**原始日志**：`results/g5_flashrt/`（bench_lossless_int8 / bench_bf16_reference / closedloop_int8_nostate_smoke / closedloop_bf16_smoke / closedloop_int8_statebug_partial）。
+  | 校准方式 | task0 | task1 | 结论 |
+  |---|---|---|---|
+  | dummy（随机） | 5/5 | 2/5 | 基线 |
+  | **真实 24 帧** | 5/5 | **1/5** | 未挽回 |
+  | BF16（无量化） | 5/5 | 5/5 | 参考 |
+
+  ⇒ **真实校准未挽回 task1**。1/5 与 dummy 的 2/5 在 n=5 下无统计区分度（**不可解读为「真实校准更差」**），但都远低于 BF16 的 5/5。结合旧 100ep INT8 run（task1 5/10）与 dummy smoke（2/5）三次独立观测，**稳健结论=INT8 对 task1 有实质精度损失（约 20–50% 区间），且非校准失配所致**；task0 在所有 INT8 配置下始终满血。
+- **对「无损」口径的限定**：FlashRT 的 cache_frames=1「无损」指 **INT8 单步输出 ≈ JAX BF16 参考**（cosine 1.000 是相对我们的 naive JAX 输出），属**单步数值近似**；闭环控制中每步小误差累积，特定 task（task1）成功率显著下降。⇒「数值无损」≠「任务无损」，须分开表述。
+- **待补**：① 全量 100ep BF16 + INT8 各跑拿稳健 CI（把「20–50%」收窄成可信区间）；② 精度对拍 cosine 量化 INT8 单步误差幅度。
+
+**原始日志**：`results/g5_flashrt/`（bench_lossless_int8 / bench_bf16_reference / closedloop_int8_nostate_smoke / closedloop_bf16_smoke / closedloop_int8_statebug_partial / closedloop_int8_realcalib_smoke）。
 
 ## 5. 参考文献精读与论文可行性评估（2026-11-24）
 
