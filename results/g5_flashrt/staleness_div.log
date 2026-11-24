@@ -1,0 +1,73 @@
+=== task0 ===
+loaded 80 frames from /FlashRT/capture_frames/task0
+WARNING:flash_rt.frontends.torch.pi05_rtx:GPU does not advertise FP8 support: disabling FP8 paths for the Pi0.5 RTX pipeline.
+reference pass done: 80 frames, 179.6 ms/frame
+anchor 0 done (staleness 0..10)
+anchor 5 done (staleness 0..10)
+anchor 10 done (staleness 0..10)
+anchor 15 done (staleness 0..10)
+anchor 20 done (staleness 0..10)
+anchor 25 done (staleness 0..10)
+anchor 30 done (staleness 0..10)
+anchor 35 done (staleness 0..10)
+anchor 40 done (staleness 0..10)
+anchor 45 done (staleness 0..10)
+anchor 50 done (staleness 0..10)
+anchor 55 done (staleness 0..10)
+anchor 60 done (staleness 0..10)
+anchor 65 done (staleness 0..10)
+anchor 70 done (staleness 0..9)
+anchor 75 done (staleness 0..4)
+full_ms/avg=179.6  decode_ms/avg=50.1  n=153
+s= 0  cos_mean=1.0000  mae_mean=0.00000  pix_mad_mean=0.00
+s= 1  cos_mean=0.9631  mae_mean=0.01407  pix_mad_mean=2.23
+s= 2  cos_mean=0.9204  mae_mean=0.02551  pix_mad_mean=3.52
+s= 3  cos_mean=0.8626  mae_mean=0.03611  pix_mad_mean=4.44
+s= 4  cos_mean=0.8127  mae_mean=0.04387  pix_mad_mean=5.12
+s= 5  cos_mean=0.7595  mae_mean=0.05177  pix_mad_mean=5.47
+s= 6  cos_mean=0.7016  mae_mean=0.05926  pix_mad_mean=5.80
+s= 7  cos_mean=0.6175  mae_mean=0.06912  pix_mad_mean=6.10
+s= 8  cos_mean=0.5395  mae_mean=0.07688  pix_mad_mean=6.31
+s= 9  cos_mean=0.4784  mae_mean=0.08289  pix_mad_mean=6.51
+s=10  cos_mean=0.4343  mae_mean=0.08709  pix_mad_mean=6.40
+STALENESS_DONE
+=== task1 ===
+loaded 110 frames from /FlashRT/capture_frames/task1
+WARNING:flash_rt.frontends.torch.pi05_rtx:GPU does not advertise FP8 support: disabling FP8 paths for the Pi0.5 RTX pipeline.
+reference pass done: 110 frames, 180.7 ms/frame
+anchor 0 done (staleness 0..10)
+anchor 5 done (staleness 0..10)
+anchor 10 done (staleness 0..10)
+anchor 15 done (staleness 0..10)
+anchor 20 done (staleness 0..10)
+anchor 25 done (staleness 0..10)
+anchor 30 done (staleness 0..10)
+anchor 35 done (staleness 0..10)
+anchor 40 done (staleness 0..10)
+anchor 45 done (staleness 0..10)
+anchor 50 done (staleness 0..10)
+anchor 55 done (staleness 0..10)
+anchor 60 done (staleness 0..10)
+anchor 65 done (staleness 0..10)
+anchor 70 done (staleness 0..10)
+anchor 75 done (staleness 0..10)
+anchor 80 done (staleness 0..10)
+anchor 85 done (staleness 0..10)
+anchor 90 done (staleness 0..10)
+anchor 95 done (staleness 0..10)
+anchor 100 done (staleness 0..9)
+anchor 105 done (staleness 0..4)
+full_ms/avg=180.7  decode_ms/avg=51.6  n=213
+s= 0  cos_mean=1.0000  mae_mean=0.00000  pix_mad_mean=0.00
+s= 1  cos_mean=0.9778  mae_mean=0.00843  pix_mad_mean=1.80
+s= 2  cos_mean=0.9577  mae_mean=0.01484  pix_mad_mean=2.74
+s= 3  cos_mean=0.9250  mae_mean=0.02197  pix_mad_mean=3.36
+s= 4  cos_mean=0.8961  mae_mean=0.02797  pix_mad_mean=3.81
+s= 5  cos_mean=0.8578  mae_mean=0.03401  pix_mad_mean=4.02
+s= 6  cos_mean=0.8215  mae_mean=0.03989  pix_mad_mean=4.29
+s= 7  cos_mean=0.7937  mae_mean=0.04409  pix_mad_mean=4.53
+s= 8  cos_mean=0.7563  mae_mean=0.04939  pix_mad_mean=4.75
+s= 9  cos_mean=0.7234  mae_mean=0.05371  pix_mad_mean=4.97
+s=10  cos_mean=0.6756  mae_mean=0.05851  pix_mad_mean=4.91
+STALENESS_DONE
+DIV_ALL_DONE
