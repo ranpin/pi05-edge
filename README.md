@@ -46,6 +46,7 @@ docker run --rm --runtime nvidia -e NVIDIA_VISIBLE_DEVICES=all -e NVIDIA_DRIVER_
 
 ## 文档
 
+- [docs/TECH_REPORT.md](docs/TECH_REPORT.md) — 技术报告草稿（systems/measurement：roofline 预测验证 + 四臂前沿 + 负结果）
 - [docs/REPORT.md](docs/REPORT.md) — 呈现主页面：摘要 → 核心结果 → 方法 → 讨论
 - [docs/METHODOLOGY.md](docs/METHODOLOGY.md) — 来源与版本表、三口径定义、官方 eval 协议、复现命令
 - [docs/PROBLEMS.md](docs/PROBLEMS.md) — 全流程问题记录（build 十坑、GPU 驱动挂死、torch 阻塞解除）
