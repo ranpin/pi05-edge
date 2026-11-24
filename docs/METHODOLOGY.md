@@ -68,6 +68,39 @@
 | bddl / init 文件 | 随 submodule 提供，**无需下载 datasets** |
 | `.pruned_init` 总数 | 130（spatial/object/goal/10 各 10，libero_90 90） |
 
+### 1.6 G5 · FlashRT 量化路径与四臂闭环
+
+| 项 | 值 |
+|---|---|
+| FlashRT 仓库 | <https://github.com/flashrt-project/FlashRT> **@ `ee0408c`（2026-11-23，≈ main，未 pin tag）** |
+| CUTLASS | v4.4.2 **@ `da5e086`**（`third_party/cutlass`） |
+| 构建 | `cmake -B build_orin_sm87 -S . -DGPU_ARCH=87 -DFA2_ARCH_NATIVE_ONLY=ON -DFA2_HDIMS="96;128;256" -DFA2_DTYPES="bf16"`（容器内 `Python3_EXECUTABLE=/opt/venv/bin/python3` + `pybind11_DIR`） |
+| 运行环境 | 同一 openpi 容器（torch 2.11.0 / CUDA 12.6.85 / cmake 3.31.10） |
+| 精度开关 | 全 INT8：`FVK_PI05_RTX_FORCE_INT8=1`；仅 encoder INT8：`FVK_PI05_RTX_INT8_ENCODER_ONLY=1`；encoder/vision **静态** INT8 默认关（`FVK_PI05_RTX_INT8_ENCODER_STATIC` / `FVK_PI05_RTX_INT8_VISION`，源码实测静态视觉 cosine 0.991→0.282） |
+| checkpoint 转换 | openpi `examples/convert_jax_model_to_pytorch.py` 的低内存变体（bf16 restore + `from_numpy` shim + 跳过 PI0Pytorch 构建 + `.contiguous()` + 补 tied `lm_head.weight`），产物 `pi05_libero_pytorch/model.safetensors`（6.7 GB bf16）。**变体脚本本机未入库，见 PROBLEMS.md 坑 16** |
+| 校准集 | `FLASHRT_CALIB_OBS=<npz>`：24 帧真实 task1 观测（`real_obs_task1.npz`）或 190 帧（task0 80 + task1 110 捕获帧）。**全 INT8 路径只取第一帧**；encoder-only 路径才走多帧（percentile 99.9，仅写 FP8 scales）⇒ 对 INT8 精度无影响 |
+| 四臂闭环协议 | `libero_spatial`，同 `replan_steps`、seed 7、每 task 10 episode（同一组初始状态）、`max_steps` 默认 230；失败判据 = 未 `done` 超时 |
+| 复现脚本 | `scripts/orin/{int8_calib_ab.py, staleness_divergence.py, dvfs_gap_test.py, noise_baseline.py, serve flashrt server}`、`scripts/sim/{eval_libero_bridge.py, gate_signals.py, analyze_frames.py}` |
+
+服务端切换配置示例（Orin）：
+
+```bash
+# 全 INT8
+FVK_PI05_RTX_FORCE_INT8=1 FLASH_RT_PALIGEMMA_TOKENIZER=/openpi_cache/big_vision/paligemma_tokenizer.model \
+  FLASHRT_CALIB_OBS=/FlashRT/real_obs_task1.npz python3 flashrt_server.py --port 8000
+# BF16（默认）/ cache_frames=2
+FLASH_RT_PALIGEMMA_TOKENIZER=... python3 flashrt_server.py --port 8000 --cache_frames 2
+```
+
+仿真机侧（同口径四臂评测）：
+
+```bash
+MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa python3 eval_libero_bridge.py \
+  --host <orin> --port 8000 --max_tasks 2 --num_trials_per_task 10 --replan_steps 5 --seed 7
+```
+
+> **INT8 跨进程不确定性**：同一校准帧、同一输入，两次运行可逐位相同、第三次又不同（max|Δ|≈2.07，疑 `autotune_gemms` 选核）。对拍必须固定每帧噪声并至少重复两次。详见 [TECH_REPORT.md §3.4](TECH_REPORT.md)。
+
 ## 2. 三个延迟口径（预注册）
 
 任何 Hz / ms 数字必须标明属于哪一口径。
