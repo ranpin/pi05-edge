@@ -1,0 +1,77 @@
+[robosuite WARNING] No private macro file found! (__init__.py:7)
+[robosuite WARNING] It is recommended to use a private macro file (__init__.py:8)
+[robosuite WARNING] To setup, run: python /data/tmp/chenrunbin/pi05_orin/venv/lib/python3.10/site-packages/robosuite/scripts/setup_macros.py (__init__.py:9)
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+INFO:root:Task suite: libero_spatial | 2/10 tasks | replan_steps=5 | prefetch=False
+INFO:root:Waiting for server at ws://30.245.40.99:8000...
+INFO:root:keep-alive enabled (period 200ms)
+INFO:root:Connected. Server metadata: {}
+[info] using task orders [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  0%|          | 0/2 [00:00<?, ?it/s][Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+[Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+
+  0%|          | 0/10 [00:00<?, ?it/s][AINFO:root:action_chunk shape=(10, 7)
+INFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep0 success=True steps=85 L2=231.09ms server_L1=153.64ms
+
+ 10%|█         | 1/10 [00:20<03:00, 20.04s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep1 success=True steps=154 L2=233.54ms server_L1=136.53ms
+
+ 20%|██        | 2/10 [00:54<03:46, 28.30s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep2 success=True steps=92 L2=231.63ms server_L1=139.23ms
+
+ 30%|███       | 3/10 [01:15<02:56, 25.17s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep3 success=True steps=133 L2=243.36ms server_L1=136.87ms
+
+ 40%|████      | 4/10 [01:45<02:41, 26.99s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep4 success=True steps=170 L2=238.67ms server_L1=136.69ms
+
+ 50%|█████     | 5/10 [02:23<02:34, 30.89s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep5 success=True steps=87 L2=211.83ms server_L1=137.27ms
+
+ 60%|██████    | 6/10 [02:43<01:49, 27.27s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep6 success=False steps=230 L2=233.78ms server_L1=137.06ms
+
+ 70%|███████   | 7/10 [03:33<01:43, 34.60s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep7 success=True steps=92 L2=221.45ms server_L1=137.45ms
+
+ 80%|████████  | 8/10 [03:54<01:00, 30.35s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep8 success=True steps=117 L2=215.32ms server_L1=138.92ms
+
+ 90%|█████████ | 9/10 [04:20<00:29, 29.14s/it][AINFO:root:[pick up the black bowl between the plate and the ramekin and place it on the plate] ep9 success=True steps=91 L2=217.28ms server_L1=136.78ms
+
+100%|██████████| 10/10 [04:41<00:00, 26.66s/it][A
+                                               [AINFO:root:Task 0 (pick up the black bowl between the plate and the ramekin and place it on the plate) success: 9/10
+ 50%|█████     | 1/2 [04:44<04:44, 284.21s/it][Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+[Warning]: datasets path /data/tmp/chenrunbin/pi05_orin/LIBERO/libero/libero/../datasets does not exist!
+
+  0%|          | 0/10 [00:00<?, ?it/s][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep0 success=True steps=188 L2=243.19ms server_L1=139.82ms
+
+ 10%|█         | 1/10 [00:41<06:09, 41.10s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep1 success=True steps=147 L2=230.62ms server_L1=137.79ms
+
+ 20%|██        | 2/10 [01:13<04:48, 36.05s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep2 success=False steps=230 L2=191.87ms server_L1=142.46ms
+
+ 30%|███       | 3/10 [01:59<04:42, 40.32s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep3 success=True steps=194 L2=230.16ms server_L1=136.83ms
+
+ 40%|████      | 4/10 [02:41<04:06, 41.09s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep4 success=True steps=116 L2=238.03ms server_L1=137.17ms
+
+ 50%|█████     | 5/10 [03:07<02:58, 35.74s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep5 success=False steps=230 L2=249.47ms server_L1=140.1ms
+
+ 60%|██████    | 6/10 [03:56<02:40, 40.21s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep6 success=True steps=108 L2=235.25ms server_L1=135.96ms
+
+ 70%|███████   | 7/10 [04:20<01:45, 35.09s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep7 success=True steps=134 L2=227.42ms server_L1=139.31ms
+
+ 80%|████████  | 8/10 [04:50<01:06, 33.29s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep8 success=False steps=230 L2=245.72ms server_L1=138.15ms
+
+ 90%|█████████ | 9/10 [05:39<00:38, 38.28s/it][AINFO:root:[pick up the black bowl next to the ramekin and place it on the plate] ep9 success=True steps=180 L2=233.35ms server_L1=136.69ms
+
+100%|██████████| 10/10 [06:19<00:00, 38.71s/it][A
+                                               [AINFO:root:Task 1 (pick up the black bowl next to the ramekin and place it on the plate) success: 7/10
+100%|██████████| 2/2 [11:05<00:00, 341.39s/it]100%|██████████| 2/2 [11:05<00:00, 332.81s/it]
+INFO:root:{
+  "SUMMARY": {
+    "task_suite": "libero_spatial",
+    "replan_steps": 5,
+    "prefetch": false,
+    "tasks_evaluated": 2,
+    "total_episodes": 20,
+    "total_successes": 16,
+    "success_rate": 0.8,
+    "l2_mean_ms": 231.16,
+    "l2_median_ms": 235.65,
+    "server_infer_mean_ms": 138.58
+  }
+}
