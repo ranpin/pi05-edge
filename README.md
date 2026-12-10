@@ -1,35 +1,88 @@
 # pi05-edge
 
-> 🎬 **在线 demo 页**：<https://ranpin.github.io/pi05-edge/> — LIBERO rollout 视频 + num_steps 性能解剖 + 实时性结论
+把 Physical Intelligence 的 **π0.5**（[openpi](https://github.com/Physical-Intelligence/openpi)，`pi05_libero`）部署到 **Jetson AGX Orin** 边缘芯片，在 **LIBERO** 仿真里跑闭环评测，用实测回答三个问题：**有多慢、慢在哪、压快之后掉多少精度**。π0.5 是「视觉-语言-动作」模型：输入相机图像 + 一句指令，输出一段机器人动作。本项目不训练、不微调、纯仿真无真机，主交付物 = Orin 性能解剖 + action-chunk 调度分析。
 
-把 Physical Intelligence 的 **π0.5**（[openpi](https://github.com/Physical-Intelligence/openpi)，`pi05_libero`）部署到 **Jetson AGX Orin**，在 **LIBERO** 上跑闭环评测，并做 Orin 上的性能解剖与 action-chunk 调度。
+> 🎬 **在线 Demo**：<https://ranpin.github.io/pi05-edge/> — LIBERO rollout 视频 + num_steps 性能解剖 + 实时性结论
+>
+> 📊 **技术报告（定稿 v1.0）**：[docs/TECH_REPORT.md](docs/TECH_REPORT.md)
 
-> **定位**：边缘部署 / 推理优化项目——不训练、不微调（微调在后期 Kaggle 阶段，且必须服务部署主线）。主交付物 = **Orin 性能解剖 + action-chunk 调度层**；TRT/量化是加分项，不通就写成墙结论。
+## 核心结果
 
-## 核心结果（截至 2026-11-25）
+**一句话结论**：π0.5 在 Orin 上经工程优化后**可以既实时又准确**（BF16，207 ms / 99%）；但把延迟再压到 135–157 ms 的每条路（缓存 / 量化 / 池化）都把成功率打到 72–78%——**没有「省时且不掉点」的配置**。
 
-**G2 · π0.5 在 Orin 上的纯推理延迟（L1 口径，自包含容器，重启后官方复跑两轮）**
+**延迟压缩链**（Jetson AGX Orin 32 GB，`pi05_libero` 官方权重；bench 连续运行口径 = GPU 保持 boost；L1 = 单次推理墙钟，不含网络）：
 
-| 指标 | run #1 | run #2 | 首轮基线 |
+| 实现 | 延迟 | 吞吐 | 说明 |
 |---|---|---|---|
-| mean 延迟 | **487.7 ms** | 494.3 ms | 500.3 ms |
-| 吞吐 | **2.05 Hz** | 2.02 Hz | 2.00 Hz |
-| per-action（H=10） | 48.8 ms | 49.4 ms | 50.0 ms |
-| action chunk | (10, 7) | (10, 7) | (10, 7) |
-| 设备 | CudaDevice(id=0) | CudaDevice(id=0) | CudaDevice(id=0) |
+| naive JAX BF16（本项目 G2 基线） | 487.7 ms | 2.05 Hz | in-process，N=20，重启后两轮复跑 487.7–494.3 ms |
+| FlashRT BF16（kernel 融合 + CUDA graph） | 178.8 ms | 5.59 Hz | 工程差距 ~2.7× |
+| **FlashRT INT8 W8A8** | **128.6 ms** | **7.77 Hz** | INT8/BF16 = **1.39× ≈ roofline 预测 1.37×** |
 
-**头条发现**：LIBERO 是 **20 Hz** 控制、官方 eval 每 **5** 步重规划 ⇒ 每次查询预算 250 ms，而 naive JAX 推理 ~490 ms，**超支 ~2×**。**G4 解剖**：延迟 **71% 在 prefix**（SigLIP + Gemma 2B prefill）、29% 在 action expert（14.7 ms/去噪步）；闭环实测 num_steps 10→5→1 成功率 **99/100/98%（100 轮，减步免费）**，但 prefix 地板 383 ms 仍跨不过 250 ms 预算。
+**闭环前沿**（LIBERO `libero_spatial`，10 tasks × 10 trials = 100 轮/臂，seed 7，保活口径；成功率 = 环境 `done`）：
 
-**G5（2026-11-25 收官）**：用 roofline 预判「只有 8 位整数量化能压动 prefix」，接入开源 FlashRT 后实测 **INT8 128.6 ms（7.8 Hz，3.8× vs naive）**，INT8/BF16 = **1.39×** 精确命中预测的 **1.37×**。**全量 100 轮闭环前沿**（libero_spatial，10 tasks × 10 trials）：
-
-| 臂 | 成功率 | L1 | 说明 |
+| 臂 | 成功率 | 稳态 L1 | 说明 |
 |---|---|---|---|
-| BF16（replan=5 或 10） | **98.8%（官方规模 500 轮，494/500）** | **207 ms** | 官方协议下即实时（占空比 83%）；3 seeds 复核 97–100% |
-| cache_frames=2 | 78%（p=1.7e-6） | 157 ms | 加速但掉点 |
-| 全 INT8 W8A8 | 72%（p=1.4e-8） | 147 ms | 加速但掉点 |
-| 视觉 2×2 池化 | 72%（p=1.4e-8） | 135 ms | 训练-free 近似 |
+| **BF16（replan=5 或 10）** | **99%** | **207 ms** | 官方规模 500 轮 **494/500 = 98.8%**，与官方报告一致；3 seeds 复核 97–100% |
+| cache_frames=2（视觉缓存） | 78% | 157 ms | vs BF16 p=1.7e-6 |
+| 全 INT8 W8A8 | 72% | 147 ms | p=1.4e-8 |
+| 视觉 2×2 池化 | 72% | 135 ms | p=1.4e-8，训练-free 近似 |
 
-⇒ **没有「省时且不掉点」的配置**（三种加速手段成功率彼此无差别、均 72–78%）；**跨套件复核**（libero_10，官方 92.4）：BF16 **94%** → cache=2 **67%**（−27 pp，p=1.6e-6），代价跨套件普适且长程更重。INT8 精度损失经源码核实与逐位对拍证明**与校准数据无关**（24 帧与 190 帧校准输出完全一致）。详见 [docs/TECH_REPORT.md](docs/TECH_REPORT.md)、[docs/REPORT.md](docs/REPORT.md) 与[在线 demo](https://ranpin.github.io/pi05-edge/)。
+**关键发现**（大白话）：
+
+- **预算**：LIBERO 是 20 Hz 控制、官方 eval 每 5 步重规划 ⇒ 每次查询只有 **250 ms** 预算；naive 推理 ~490 ms，**超支 ~2×**。
+- **慢在哪**：**71% 在 prefix**（SigLIP 图像编码 + Gemma 2B prefill）、29% 在 action expert（14.7 ms/去噪步）。去噪步 10→5→1 成功率 **99/100/98%**（各 100 轮，无可测损失），但地板 383 ms 仍超预算——**减步必要但不充分，要破墙必须压 prefix**。
+- **保精度实时点**：BF16 + 官方 replan=5，稳态 207 ms < 250 ms 预算（占空比 83%）；前提是 GPU 两次推理间不掉出 boost（长空闲后首查 ~405 ms，可用保活或锁频消除）。
+- **加速代价普适**：跨套件 `libero_10`（官方 92.4）BF16 **94%** → cache=2 **67%** / INT8 **68%**；多 seed（7/8/9）代价稳定 **−21~−28 pp**。INT8 掉点经源码核实 + 逐位对拍证明**与校准数据无关**（24 帧与 190 帧校准输出完全一致），是固有量化误差。
+
+完整数据与口径见 [docs/TECH_REPORT.md](docs/TECH_REPORT.md)、[docs/REPORT.md](docs/REPORT.md) 与[在线 demo](https://ranpin.github.io/pi05-edge/)。
+
+## 文档导航
+
+| 文档 | 内容 |
+|---|---|
+| [TECH_REPORT.md](docs/TECH_REPORT.md) | 技术报告定稿 v1.0（systems/measurement）：roofline 预测验证 + 官方 500 轮复现 + 100 轮六臂前沿 + 跨套件/多 seed + 两条负结果 |
+| [REPORT.md](docs/REPORT.md) | 呈现主页面：摘要 → 核心结果（表 1–7）→ 方法 → 讨论 |
+| [METHODOLOGY.md](docs/METHODOLOGY.md) | 来源与版本表、三个延迟口径（L1/L2/L3）、官方 eval 协议、复现命令 |
+| [PROBLEMS.md](docs/PROBLEMS.md) | 全流程问题记录（19 坑：容器构建、GPU 驱动挂死、torch 阻塞解除、INT8 归因等） |
+| [G5_EXPERIMENT_DESIGN.md](docs/G5_EXPERIMENT_DESIGN.md) | G5 实验设计与执行记录：FlashRT 复现 + 缓存侦察 + 文献新颖性评估 |
+
+## 目录结构
+
+```
+pi05-edge/
+├── scripts/                        # 脚本用途一览见 scripts/README.md
+│   ├── orin/                       # Orin 推理端：JAX 测量线（g2_verify / g4_profile /
+│   │                               #   g4_prefix_profile / g4_roofline / serve_policy_numsteps）
+│   │                               #   + FlashRT 量化线（int8_calib_ab / noise_baseline /
+│   │                               #   vision_sweep / staleness_divergence / dvfs_gap_test）
+│   └── sim/                        # 仿真机端：eval_libero_bridge（闭环 client）/ probe_server_latency /
+│                                   #   analyze_full_suite / analyze_frames / gate_signals / 画图脚本
+│                                   #   + vendored openpi_client/（官方协议，Apache-2.0）
+├── docs/                           # 技术报告 / 呈现页 / 方法 / 问题记录 / G5 设计（见上表）
+│   ├── index.html                  # 在线 demo 页（GitHub Pages 源）
+│   └── assets/                     # 报告插图 + rollout 视频
+├── results/                        # 原始评测数据（JSONL / 日志 / npy）
+│   ├── g3_prefetch/                # sync vs prefetch 对照（n=6 / n=24）
+│   ├── g4_quality/                 # num_steps=10/5/1 闭环各 100 轮
+│   ├── g4_roofline/                # roofline 干净单轮日志
+│   └── g5_flashrt/                 # bench / 六臂闭环 / 跨套件 / 多 seed / 校准对拍 acts/
+├── README.md
+└── LICENSE
+```
+
+## 进展与计划
+
+- [x] P0：Orin 现场 build openpi 自包含容器（33.9 GB，jax 0.5.3 + XLA_FLAGS 绕开 Tegra sm_87 崩溃）
+- [x] G1/G2：LIBERO 仿真跑通 + π0.5 单次推理实测 L1 = 487.7 ms（2.05 Hz）
+- [x] G3：跨机桥接闭环（L2−L1 ≈ 7 ms）+ DVFS 掉频机制 + prefetch 墙（sync 24/24 vs prefetch 0/24，CI 互不重叠）
+- [x] G4：延迟分解（prefix 71% / expert 29%）+ 减步 quality 轴（99/100/98%）+ roofline（W8A8 是唯一杠杆）
+- [x] G5：FlashRT INT8 128.6 ms 复现 + 官方规模 500 轮 98.8% + 100 轮六臂前沿 + 跨套件/多 seed 复核 + INT8 校准无关归因
+- [x] 技术报告定稿 v1.0 + 在线 demo 页上线
+- [ ] 其余 LIBERO 套件覆盖（object / goal 未跑；spatial / libero_10 已做）
+- [ ] TRT 导出与 INT8+cache 叠加组合（G5 后续可选项）
+- [ ] 更聪明的调度缓解 prefetch 陈旧（temporal ensembling / obs 预测 / RTC 式校正；机制上「推理 ≈ chunk 时长 ⇒ 必陈旧 1 chunk」是硬约束）
+- [ ] 后期 Kaggle 少步推理微调（把前沿前推，闭合「训练→量化→部署→评测」全环）
+- [ ] 可复现性缺口：33.9 GB 镜像未归档、jetson-containers 构建链未 pin 上游、功耗模式未锁（见 METHODOLOGY §7）
 
 ## 快速开始
 
@@ -43,34 +96,14 @@ docker run --rm --runtime nvidia -e NVIDIA_VISIBLE_DEVICES=all -e NVIDIA_DRIVER_
   openpi:r36.4.tegra-aarch64-cu126-22.04-openpi python3 /g2_verify.py
 ```
 
-## 闸门状态
+闭环评测与 G5 量化实验的脚本用法见 [scripts/README.md](scripts/README.md)。
 
-| 闸门 | 内容 | 状态 |
-|---|---|---|
-| P0 | 装 docker + 现场 build `openpi` 容器（jetson-containers，无预构建镜像） | ✅ 2026-10-29 |
-| G1 | LIBERO 仿真在仿真机跑通 | ✅ 2026-10-27 |
-| G2 | π0.5 在 Orin 容器内单次推理 + 实测 L1 | ✅ 2026-10-30 |
-| G3 | 桥接闭环 + 复现官方成功率 | ✅ 冒烟 2/2 + L2−L1≈7ms + prefetch 墙；100 ep 校准 99%（全量 500 ep 待跑） |
-| G4 | Orin 性能解剖（**主交付物**） | ✅ 延迟分解（prefix 71% / expert 29%）+ quality 轴（减步免费） |
-| Top2 | action-chunk 调度层 | ✅ prefetch 墙实测（「实时 vs 准确」不可兼得） |
-| G5 | 量化压 prefix + 实时/精度前沿 | ✅ FlashRT INT8 128.6 ms（1.39×≈roofline 1.37×）；全量 100 轮前沿 BF16 99%/207 ms vs 加速臂 72–78%/135–157 ms；跨套件 libero_10 94%→67%；INT8 归因（校准无关） |
-
-## 文档
-
-- [docs/TECH_REPORT.md](docs/TECH_REPORT.md) — 技术报告草稿（systems/measurement：roofline 预测验证 + 全量 100 轮六臂前沿 + 跨套件 + 负结果）
-- [docs/REPORT.md](docs/REPORT.md) — 呈现主页面：摘要 → 核心结果 → 方法 → 讨论
-- [docs/METHODOLOGY.md](docs/METHODOLOGY.md) — 来源与版本表、三口径定义、官方 eval 协议、复现命令
-- [docs/PROBLEMS.md](docs/PROBLEMS.md) — 全流程问题记录（build 十坑、GPU 驱动挂死、torch 阻塞解除）
-
-## 仓库结构
-
-```
-scripts/orin/   # Orin 上的脚本（g2_verify / g4_profile / serve_policy_numsteps）
-scripts/sim/    # 仿真机上的脚本（G3 bridge client / 延迟探针）
-docs/           # 论文式文档（REPORT / METHODOLOGY / PROBLEMS）+ demo 展示页（index.html，Pages 源）
-results/        # 原始评测数据（G4 quality 轴、G5 全量/跨套件闭环 JSONL 与 bench 日志）
-```
-
-## License
+## 许可与致谢
 
 代码 [MIT](LICENSE)；文档 [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)。Copyright (c) 2026 ranpin。
+
+- 模型与权重：[Physical Intelligence openpi](https://github.com/Physical-Intelligence/openpi)（`pi05_libero` 官方 fine-tuned 权重，pin `215abfb`）
+- 推理引擎：[FlashRT](https://github.com/flashrt-project/FlashRT)（@ `ee0408c`，sm_87 现场编译）
+- 评测基准：[LIBERO](https://libero-project.github.io/)（openpi submodule）
+- 容器构建：[jetson-containers](https://github.com/dusty-nv/jetson-containers)
+- `scripts/sim/openpi_client/` vendored 自官方 openpi-client v0.1.0（Apache-2.0）
